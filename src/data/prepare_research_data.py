@@ -95,7 +95,8 @@ def prepare_research_data():
     # 需要 Lag 的欄位清單
     lag_cols = [
         "close_price", "high_price", "low_price", "open_price", 
-        "trade_volume", "trade_value", "foreign_net", "trust_net"
+        "trade_volume", "trade_value", 
+        "foreign_net", "trust_net", "dealer_net", "total_net"
     ]
     
     # 依股票分群並位移
