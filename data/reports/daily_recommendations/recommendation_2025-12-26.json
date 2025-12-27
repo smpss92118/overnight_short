@@ -1,0 +1,53 @@
+{
+  "date": "2025-12-26",
+  "generated_at": "2025-12-27T19:14:44.823339",
+  "total_candidates": 8,
+  "dynamic_weights": {
+    "gap": 0.7602729036760034,
+    "chip_foreign_impact": 0.059690511077740954,
+    "chip_divergence": 0.1800365852462557
+  },
+  "best_sharpe": -0.507773147483643,
+  "candidates": [
+    {
+      "stock_id": "3499",
+      "stock_name": "環天科",
+      "alpha_score": 4.558260011451594
+    },
+    {
+      "stock_id": "1528",
+      "stock_name": "恩德",
+      "alpha_score": 4.552725306522298
+    },
+    {
+      "stock_id": "3092",
+      "stock_name": "鴻碩",
+      "alpha_score": 4.340855370170447
+    },
+    {
+      "stock_id": "6265",
+      "stock_name": "方土昶",
+      "alpha_score": 3.6637069586304207
+    },
+    {
+      "stock_id": "3443",
+      "stock_name": "創意",
+      "alpha_score": 3.642367471585484
+    },
+    {
+      "stock_id": "2329",
+      "stock_name": "華泰",
+      "alpha_score": 3.6311138567477994
+    },
+    {
+      "stock_id": "2258",
+      "stock_name": "鴻華先進-創",
+      "alpha_score": 3.0403964844580105
+    },
+    {
+      "stock_id": "2417",
+      "stock_name": "圓剛",
+      "alpha_score": 2.9954942855741726
+    }
+  ]
+}
