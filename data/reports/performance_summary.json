@@ -1,0 +1,18 @@
+{
+  "rolling": {
+    "count": 30,
+    "avg_sharpe": 0.13490483746670065,
+    "std_sharpe": 3.954709934861704,
+    "median_sharpe": 0.9596159048813291,
+    "min_sharpe": -8.503669550571413,
+    "max_sharpe": 8.517343643920583,
+    "avg_win_rate": 0.5251693297803137
+  },
+  "trades": {
+    "total": 3594,
+    "wins": 2039,
+    "losses": 1555,
+    "avg_win_return": 0.030475500597203567,
+    "avg_loss_return": -0.03853546752852055
+  }
+}

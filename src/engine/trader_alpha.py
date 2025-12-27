@@ -2,27 +2,63 @@ import polars as pl
 import numpy as np
 import logging
 from pathlib import Path
+from typing import Dict, Optional
 
 logger = logging.getLogger("TraderAlpha")
 
 class TraderAlpha:
     """
     實戰交易模組：負責回測績效、查表映射與信號產出。
+
+    支持兩種計算模式：
+    1. 等權重模式：所有因子等權重組合
+    2. 動態權重模式：根據IC動態調整因子權重
     """
-    def __init__(self, df: pl.DataFrame, best_factors: list, directions: dict):
+    def __init__(
+        self,
+        df: pl.DataFrame,
+        best_factors: list,
+        directions: dict,
+        use_dynamic_weights: bool = False,
+        factor_weights: Optional[Dict[str, float]] = None
+    ):
         self.df = df
         self.best_factors = best_factors
         self.directions = directions
         self.train_end = "2024-12-31"
         self.test_start = "2025-01-01"
+        self.use_dynamic_weights = use_dynamic_weights
+        self.factor_weights = factor_weights or {}  # 動態權重字典
 
     def calculate_alpha_score(self):
-        """計算組合總分 Alpha Score (Z-Score Sum)"""
-        # 確保 Alpha Score 在全樣本中一致
-        self.df = self.df.with_columns(
-            pl.sum_horizontal([pl.col(f"{f}_z") * self.directions[f] for f in self.best_factors])
-            .alias("alpha_score")
-        )
+        """
+        計算組合總分 Alpha Score
+
+        支持兩種模式：
+        - 等權重: alpha_score = Σ(z_i * direction_i)
+        - 動態權重: alpha_score = Σ(z_i * direction_i * weight_i)
+        """
+        if self.use_dynamic_weights and self.factor_weights:
+            # 動態權重模式
+            logger.info(f"使用動態權重模式計算alpha_score")
+            weighted_terms = []
+            for f in self.best_factors:
+                z_col = f"{f}_z"
+                if z_col in self.df.columns:
+                    weight = self.factor_weights.get(f, 1.0 / len(self.best_factors))
+                    direction = self.directions[f]
+                    weighted_terms.append(pl.col(z_col) * direction * weight)
+
+            self.df = self.df.with_columns(
+                pl.sum_horizontal(weighted_terms).alias("alpha_score")
+            )
+        else:
+            # 等權重模式（原始邏輯）
+            self.df = self.df.with_columns(
+                pl.sum_horizontal([pl.col(f"{f}_z") * self.directions[f] for f in self.best_factors])
+                .alias("alpha_score")
+            )
+
         return self.df
 
     def build_calibration_table(self, bins=100):
@@ -90,6 +126,94 @@ class TraderAlpha:
             "win_rate": (res_df["ret"] > 0).mean(),
             "total_ret": res_df["ret"].sum(),
             "daily_avg": mu
+        }
+
+    def run_backtest_detailed(self, calibration_table, target_df: pl.DataFrame, top_k=5):
+        """
+        回測並保存詳細的交易信息
+
+        Args:
+            calibration_table: 校準表
+            target_df: 目標數據集
+            top_k: 每日選股數量
+
+        Returns:
+            {
+                "metrics": {績效指標},
+                "trades": [交易詳情 DataFrame]
+            }
+        """
+        dates = sorted(target_df["date"].unique())
+        trade_details = []
+
+        for d in dates:
+            day_df = target_df.filter(pl.col("date") == d)
+            if day_df.is_empty():
+                continue
+
+            # 選取 Top K
+            selected = day_df.sort("alpha_score", descending=True).head(top_k)
+
+            # 記錄每筆交易詳情
+            has_label = selected.filter(pl.col("ret_net").is_not_null())
+            if not has_label.is_empty():
+                for row in has_label.iter_rows(named=True):
+                    trade_details.append({
+                        "date": d,
+                        "stock_id": row.get("stock_id"),
+                        "stock_name": row.get("name"),
+                        "alpha_score": row.get("alpha_score"),
+                        "ret_net": row.get("ret_net"),
+                        "is_limit_up_t1": row.get("is_limit_up_t1"),
+                        # 新增因子信息供後續分析
+                        "gap": row.get("gap"),
+                        "ws_intraday_mom": row.get("ws_intraday_mom"),
+                        "ws_shadow_ratio": row.get("ws_shadow_ratio"),
+                        "bias_5d": row.get("bias_5d"),
+                        "bias_20d": row.get("bias_20d"),
+                        "chip_foreign_impact": row.get("chip_foreign_impact"),
+                        "chip_divergence": row.get("chip_divergence"),
+                        "volatility_std": row.get("volatility_std"),
+                        "vol_ratio": row.get("vol_ratio"),
+                        "chip_foreign_streak": row.get("chip_foreign_streak"),
+                        "chip_trust_streak": row.get("chip_trust_streak"),
+                        "chip_consensus": row.get("chip_consensus"),
+                        "chip_foreign_momentum_5d": row.get("chip_foreign_momentum_5d"),
+                    })
+
+        # 轉換為 DataFrame
+        if not trade_details:
+            return {"metrics": {}, "trades": pl.DataFrame()}
+
+        trades_df = pl.DataFrame(trade_details)
+
+        # 計算績效指標
+        metrics = {
+            "sharpe": 0,
+            "win_rate": 0,
+            "total_ret": 0,
+            "daily_avg": 0,
+            "total_trades": len(trades_df),
+            "win_trades": len(trades_df.filter(pl.col("ret_net") > 0)),
+            "loss_trades": len(trades_df.filter(pl.col("ret_net") < 0)),
+        }
+
+        if len(trades_df) > 0:
+            ret_col = trades_df["ret_net"]
+            mu = ret_col.mean()
+            sigma = ret_col.std()
+            sharpe = (mu / sigma) * (252**0.5) if sigma and sigma > 0 else 0
+
+            metrics.update({
+                "sharpe": sharpe,
+                "win_rate": (ret_col > 0).mean(),
+                "total_ret": ret_col.sum(),
+                "daily_avg": mu,
+            })
+
+        return {
+            "metrics": metrics,
+            "trades": trades_df
         }
 
     def generate_live_list(self, base_date: str, top_k=8):
