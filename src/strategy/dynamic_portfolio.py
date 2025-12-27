@@ -204,7 +204,13 @@ def run_simulation(df_test, calibration_table, directions):
         realized_ret = 0
         
         if count > 0:
-            avg_realized_ret = np.mean([x["ret_net"] for x in selected])
+            # 處理即時預測模式 (ret_net 可能為 None/NaN)
+            realized_values = [x["ret_net"] for x in selected if x["ret_net"] is not None]
+            if realized_values:
+                avg_realized_ret = np.mean(realized_values)
+            else:
+                avg_realized_ret = 0.0 # 推論模式：無已實現損益
+            
             realized_pnl = avg_realized_ret * CAPITAL # 全倉
             realized_ret = avg_realized_ret
             
@@ -218,7 +224,7 @@ def run_simulation(df_test, calibration_table, directions):
                     "exp_return": s["exp_ret"],
                     "exp_risk": s["exp_risk"],
                     "exp_sharpe": s["exp_ret"] / s["exp_risk"] if s["exp_risk"] > 0 else 0,
-                    "realized_return": s["ret_net"]
+                    "realized_return": s["ret_net"] if s["ret_net"] is not None else 0.0
                 })
         
         daily_results.append({
