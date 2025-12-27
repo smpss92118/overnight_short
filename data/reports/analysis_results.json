@@ -1,0 +1,287 @@
+{
+  "alpha_factors": [
+    "gap",
+    "bias_5d",
+    "ws_overnight_risk",
+    "turnover_rate"
+  ],
+  "ic_stats": {
+    "change": {
+      "ic_mean": -0.832758511306143,
+      "ic_std": 0.033660802040798854,
+      "ic_ir": -24.739710904594343,
+      "win_rate": 0.0
+    },
+    "transaction": {
+      "ic_mean": -0.03780345837864798,
+      "ic_std": 0.04474472843474699,
+      "ic_ir": -0.8448695455550314,
+      "win_rate": 0.16122840690978887
+    },
+    "avg_price": {
+      "ic_mean": 0.017782584759067466,
+      "ic_std": 0.03825435411564668,
+      "ic_ir": 0.46485126125274423,
+      "win_rate": 0.7024952015355086
+    },
+    "foreign_net": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.09980806142034548
+    },
+    "trust_net": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.08637236084452975
+    },
+    "dealer_net": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.1324376199616123
+    },
+    "total_net": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.2456813819577735
+    },
+    "gap": {
+      "ic_mean": 0.6871552892144577,
+      "ic_std": 0.139533240980342,
+      "ic_ir": 4.924670884060285,
+      "win_rate": 0.9942418426103646
+    },
+    "ws_intraday_mom": {
+      "ic_mean": -0.560949961550431,
+      "ic_std": 0.1768010931731183,
+      "ic_ir": -3.1727742825728216,
+      "win_rate": 0.005758157389635317
+    },
+    "ws_overnight_risk": {
+      "ic_mean": 0.4255840261189035,
+      "ic_std": 0.1462179721473509,
+      "ic_ir": 2.9106136534982303,
+      "win_rate": 0.982725527831094
+    },
+    "ws_shadow_ratio": {
+      "ic_mean": -0.15253738939370404,
+      "ic_std": 0.06285708927036372,
+      "ic_ir": -2.4267332637310552,
+      "win_rate": 0.015355086372360844
+    },
+    "ws_position": {
+      "ic_mean": -0.4467940329794103,
+      "ic_std": 0.12517116323709218,
+      "ic_ir": -3.569464574944615,
+      "win_rate": 0.005758157389635317
+    },
+    "bias_5d": {
+      "ic_mean": 0.5866773724616471,
+      "ic_std": 0.17537489586506383,
+      "ic_ir": 3.3452756711145577,
+      "win_rate": 0.9922928709055877
+    },
+    "bias_20d": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.994140625
+    },
+    "volatility_std": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.537864077669903
+    },
+    "chip_foreign_impact": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.5067178502879078
+    },
+    "chip_trust_impact": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.5585412667946257
+    },
+    "chip_dealer_impact": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.5470249520153551
+    },
+    "chip_divergence": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.4760076775431862
+    },
+    "vol_ratio": {
+      "ic_mean": NaN,
+      "ic_std": NaN,
+      "ic_ir": NaN,
+      "win_rate": 0.5183044315992292
+    },
+    "turnover_rate": {
+      "ic_mean": 0.02524836374049137,
+      "ic_std": 0.08016802607595916,
+      "ic_ir": 0.31494306366691077,
+      "win_rate": 0.6813819577735125
+    }
+  },
+  "mining_risks": {
+    "change": [
+      {
+        "bucket": "7",
+        "loss_prob": 0.15357960392296868,
+        "lift": 1.543861996025658
+      },
+      {
+        "bucket": "8",
+        "loss_prob": 0.3025248761670977,
+        "lift": 3.0411372814909288
+      },
+      {
+        "bucket": "9",
+        "loss_prob": 0.5119896168003575,
+        "lift": 5.146785715987882
+      }
+    ],
+    "transaction": [
+      {
+        "bucket": "7",
+        "loss_prob": 0.1494359711014407,
+        "lift": 1.502208045401783
+      },
+      {
+        "bucket": "9",
+        "loss_prob": 0.28039418867764926,
+        "lift": 2.818668109230157
+      }
+    ],
+    "trust_net": [
+      {
+        "bucket": "9",
+        "loss_prob": 0.17171311371421322,
+        "lift": 1.7261494606769112
+      }
+    ],
+    "gap": [
+      {
+        "bucket": "0",
+        "loss_prob": 0.6324318658280922,
+        "lift": 6.35753379867628
+      }
+    ],
+    "ws_intraday_mom": [
+      {
+        "bucket": "9",
+        "loss_prob": 0.5956054729124931,
+        "lift": 5.987335757915485
+      }
+    ],
+    "ws_overnight_risk": [
+      {
+        "bucket": "0",
+        "loss_prob": 0.467812519819877,
+        "lift": 4.702694577706834
+      },
+      {
+        "bucket": "1",
+        "loss_prob": 0.24354040681693237,
+        "lift": 2.4481947405586335
+      }
+    ],
+    "ws_shadow_ratio": [
+      {
+        "bucket": "3",
+        "loss_prob": 0.21250398046916463,
+        "lift": 2.136200452861412
+      }
+    ],
+    "ws_position": [
+      {
+        "bucket": "7",
+        "loss_prob": 0.1602695511841933,
+        "lift": 1.6111128227513283
+      },
+      {
+        "bucket": "8",
+        "loss_prob": 0.25651871961613737,
+        "lift": 2.578659485820484
+      },
+      {
+        "bucket": "9",
+        "loss_prob": 0.28429177594405,
+        "lift": 2.8578486820606988
+      }
+    ],
+    "bias_5d": [
+      {
+        "bucket": "0",
+        "loss_prob": 0.5130976330094594,
+        "lift": 5.157924070772746
+      },
+      {
+        "bucket": "1",
+        "loss_prob": 0.2024398073836276,
+        "lift": 2.0350301545190734
+      }
+    ],
+    "bias_20d": [
+      {
+        "bucket": "0",
+        "loss_prob": 0.2995698257128919,
+        "lift": 3.011431578545667
+      },
+      {
+        "bucket": "1",
+        "loss_prob": 0.4131081081081081,
+        "lift": 4.152777400559394
+      },
+      {
+        "bucket": "9",
+        "loss_prob": 0.1504681878114734,
+        "lift": 1.5125844242279807
+      }
+    ],
+    "volatility_std": [
+      {
+        "bucket": "9",
+        "loss_prob": 0.15479406919275124,
+        "lift": 1.5560704320914964
+      }
+    ],
+    "chip_foreign_impact": [
+      {
+        "bucket": "4",
+        "loss_prob": 0.16791266496234367,
+        "lift": 1.6879453746786333
+      },
+      {
+        "bucket": "5",
+        "loss_prob": 0.21316416970351373,
+        "lift": 2.1428370181543404
+      }
+    ],
+    "chip_trust_impact": [
+      {
+        "bucket": "6",
+        "loss_prob": 0.1596776845913501,
+        "lift": 1.6051630721590158
+      }
+    ],
+    "chip_dealer_impact": [
+      {
+        "bucket": "6",
+        "loss_prob": 0.18741379310344827,
+        "lift": 1.8839808497523858
+      }
+    ]
+  },
+  "baseline_prob": 0.09947754677446978
+}
