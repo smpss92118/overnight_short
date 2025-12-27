@@ -72,19 +72,8 @@ def apply_filters(df: pl.DataFrame) -> pl.DataFrame:
     #   股價已經跌太深 (負乖離大) -> 不做空 (容易反彈)
     
     df = df.filter(
-        (pl.col("gap") > -0.02) &           # 濾除開盤重挫
-        (pl.col("change") < 0.05) &         # 濾除昨日大漲 (假設 change 單位是小數?) 
-                                            # 注意: change 原始單位可能是元, 需要確認 data. 
-                                            # Phase 1: change is numeric price change. Need percentage.
-                                            # Better use: (prev_close / prev_prev_close - 1) ? 
-                                            # Wait, we have `ret_raw` for today. But for yesterday, we can use `prev_return` ?
-                                            # Phase 2 didn't calculate `prev_return` explicitely? 
-                                            # check `build_factor_zoo.py`: ws_intraday_mom is close-open/open.
-                                            # Let's use `ws_intraday_mom` as proxy for strength. 
-                                            # Or calculate prev_pct_range = (prev_close - prev_open) / prev_open (intraday)
-                                            # Filter: ws_intraday_mom < 0.04 (避免昨日尾盤急拉 > 4%)
-    
-        (pl.col("ws_intraday_mom") < 0.04) &
+        (pl.col("gap") > -0.02) &           # 濾除開盤重挫 (避免追空)
+        (pl.col("ws_intraday_mom") < 0.06) & # 濾除昨日尾盤急拉 > 6% (替代 Change 濾網，避免軋空)
         (pl.col("bias_5d") > -0.05)         # 濾除負乖離過大 > 5%
     )
     
