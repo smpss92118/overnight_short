@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- 服務識別符 -->
+    <key>Label</key>
+    <string>com.sony.mlstock.dilsy-short-pipeline</string>
+
+    <!-- 執行命令 -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/zsh</string>
+        <string>-c</string>
+        <string>cd /Users/sony/ml_stock/dilsy_short && python3 daily_pipeline.py</string>
+    </array>
+
+    <!-- 執行時間：每天晚上 20:00 -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <!-- 週一至週五 20:00 執行 -->
+        <dict>
+            <key>Hour</key>
+            <integer>20</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+            <key>Weekday</key>
+            <integer>1</integer> <!-- 週一 -->
+        </dict>
+        <dict>
+            <key>Hour</key>
+            <integer>20</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+            <key>Weekday</key>
+            <integer>2</integer> <!-- 週二 -->
+        </dict>
+        <dict>
+            <key>Hour</key>
+            <integer>20</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+            <key>Weekday</key>
+            <integer>3</integer> <!-- 週三 -->
+        </dict>
+        <dict>
+            <key>Hour</key>
+            <integer>20</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+            <key>Weekday</key>
+            <integer>4</integer> <!-- 週四 -->
+        </dict>
+        <dict>
+            <key>Hour</key>
+            <integer>20</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+            <key>Weekday</key>
+            <integer>5</integer> <!-- 週五 -->
+        </dict>
+    </array>
+
+    <!-- 失敗時重試：最多重試 3 次，間隔 60 秒 -->
+    <key>KeepAlive</key>
+    <false/>
+
+    <key>ThrottleInterval</key>
+    <integer>60</integer>
+
+    <!-- 日誌輸出 -->
+    <key>StandardOutPath</key>
+    <string>/Users/sony/ml_stock/dilsy_short/logs/launchd_stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/sony/ml_stock/dilsy_short/logs/launchd_stderr.log</string>
+
+    <!-- 環境變數 -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/sony</string>
+        <key>LANG</key>
+        <string>en_US.UTF-8</string>
+    </dict>
+
+    <!-- 工作目錄 -->
+    <key>WorkingDirectory</key>
+    <string>/Users/sony/ml_stock/dilsy_short</string>
+
+    <!-- 是否在登入時運行 -->
+    <key>RunAtLoad</key>
+    <false/>
+
+    <!-- 記錄執行時間戳 -->
+    <key>ProcessType</key>
+    <string>Standard</string>
+</dict>
+</plist>

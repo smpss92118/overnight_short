@@ -1,0 +1,74 @@
+# Python 一般忽略檔案
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C 擴充
+*.so
+
+# Python 發布與安裝
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#  通常這些檔案是由 pyinstaller 產生的
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# 單元測試 / 覆蓋率報告
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# 虛擬環境
+.venv/
+venv/
+ENV/
+env/
+
+# IDE 設定
+.idea/
+.vscode/
+
+# MacOS
+.DS_Store
+
+# 專案特定資料夾
+# 使用者指定忽略原始資料 (WHY: User requested specifically to ignore raw data)
+data/raw/
