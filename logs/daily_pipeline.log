@@ -616,3 +616,25 @@ polars.exceptions.ShapeError: unable to vstack, column names don't match: "trade
 2025-12-27 11:58:46,149 - DailyPipeline - INFO -  ★ 注意：此策略核心為捕捉【極端開高】的回補，若明日開盤未開高或大跌，請審慎執行。
 2025-12-27 11:58:46,149 - DailyPipeline - INFO - ================================================================================
 
+2025-12-27 12:00:37,763 - DailyPipeline - INFO - 啟動 Pipeline, 目標日期: 2025-12-27
+2025-12-27 12:00:37,763 - DailyPipeline - INFO - 跳過爬蟲，使用現有數據
+2025-12-27 12:00:37,763 - DailyPipeline - INFO - 執行步驟: 數據清洗與對齊 (Phase 1) (data/prepare_research_data.py)...
+2025-12-27 12:00:40,100 - DailyPipeline - INFO - ✓ 數據清洗與對齊 (Phase 1) 完成
+2025-12-27 12:00:40,101 - DailyPipeline - INFO - 執行步驟: 因子計算 (Phase 2) (factors/build_factor_zoo.py)...
+2025-12-27 12:00:40,906 - DailyPipeline - INFO - ✓ 因子計算 (Phase 2) 完成
+2025-12-27 12:00:40,907 - DailyPipeline - INFO - 執行步驟: 動態優化選股 (Phase 7) (strategy/dynamic_portfolio.py)...
+2025-12-27 12:00:45,911 - DailyPipeline - INFO - ✓ 動態優化選股 (Phase 7) 完成
+2025-12-27 12:00:45,914 - DailyPipeline - INFO - 
+================================================================================
+2025-12-27 12:00:45,914 - DailyPipeline - INFO -  📅 明日做空推薦清單 (基於 2025-12-27 收盤數據)
+2025-12-27 12:00:45,914 - DailyPipeline - INFO - ================================================================================
+2025-12-27 12:00:45,914 - DailyPipeline - INFO - ⚠️  本日策略建議：【空手觀望】 (無符合 Sharpe >= 1.0 的標的)
+2025-12-27 12:00:45,914 - DailyPipeline - INFO - ================================================================================
+2025-12-27 13:54:01,001 - DailyPipeline - INFO - 啟動 Pipeline, 目標日期: 2025-12-26
+2025-12-27 13:54:01,002 - DailyPipeline - INFO - 跳過爬蟲，使用現有數據
+2025-12-27 13:54:01,002 - DailyPipeline - INFO - 執行步驟: 數據清洗與對齊 (Phase 1) (data/prepare_research_data.py)...
+2025-12-27 13:54:14,316 - DailyPipeline - INFO - ✓ 數據清洗與對齊 (Phase 1) 完成
+2025-12-27 13:54:14,317 - DailyPipeline - INFO - 執行步驟: 因子計算 (Phase 2) (factors/build_factor_zoo.py)...
+2025-12-27 13:54:18,821 - DailyPipeline - INFO - ✓ 因子計算 (Phase 2) 完成
+2025-12-27 13:54:18,822 - DailyPipeline - INFO - 執行步驟: 動態優化選股 (Phase 7) (strategy/dynamic_portfolio.py)...
+2025-12-27 13:54:20,058 - DailyPipeline - ERROR - ❌ 動態優化選股 (Phase 7) 失敗 (Exit Code: 1)
