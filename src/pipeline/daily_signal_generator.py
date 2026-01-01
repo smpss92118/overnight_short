@@ -58,10 +58,15 @@ class DailySignalPipeline:
             target_date: 目標日期 (default: 今天)
         """
         self.project_root = project_root
-        self.data_dir = project_root / "data"
+        # 使用持續更新的股票數據源 (DataLoader 會自動附加 /raw/daily_quotes_parquet)
+        self.data_dir = Path("/Users/sony/ml_stock/stock/data")
         self.results_dir = project_root / "logs" / "daily_signals"
         self.target_date = target_date or datetime.now()
         self.previous_date = self.target_date - timedelta(days=1)
+
+        # 資產配置參數
+        self.max_portfolio_value = 500000  # 最大投資金額 50 萬
+        self.shares_per_position = 1000    # 台股一張 = 1000 股
 
         # 建立結果目錄
         self.results_dir.mkdir(parents=True, exist_ok=True)
@@ -101,9 +106,13 @@ class DailySignalPipeline:
             logger.info("Step 5: Computing statistics...")
             stats = self._compute_stats(signals_df)
 
+            # Step 5.5: 計算位置大小
+            logger.info("Step 5.5: Calculating position sizing...")
+            position_sizing = self._calculate_position_sizing(signals_df)
+
             # Step 6: 保存結果
             logger.info("Step 6: Saving results...")
-            result = self._save_results(signals_df, validation_report, stats)
+            result = self._save_results(signals_df, validation_report, stats, position_sizing)
 
             # Step 7: 生成報告
             logger.info("Step 7: Generating report...")
@@ -243,6 +252,75 @@ class DailySignalPipeline:
 
         return report
 
+    def _calculate_position_sizing(self, signals_df: pd.DataFrame) -> list:
+        """
+        計算每個信號的位置大小
+
+        規則:
+        - 每張 1000 股 (台股標準)
+        - 最大投資金額 50 萬
+        - 按綜合分數從高到低排序
+        - 資金均勻分配（每個信號分配相同預算）
+
+        Returns:
+            包含位置大小信息的列表
+        """
+        final_signals = signals_df[signals_df['final_signal'] == True].copy()
+
+        if len(final_signals) == 0:
+            return []
+
+        # 按綜合分數從高到低排序
+        final_signals = final_signals.sort_values('combined_score', ascending=False)
+
+        # 計算每個信號的預算
+        budget_per_signal = self.max_portfolio_value / len(final_signals)
+
+        position_sizing = []
+        total_cost = 0
+
+        for idx, (_, row) in enumerate(final_signals.iterrows()):
+            stock_price = float(row['close'])
+
+            # 計算能買多少張
+            num_shares_possible = int(budget_per_signal / (stock_price * self.shares_per_position))
+            num_positions = max(1, num_shares_possible)  # 至少買一張
+
+            total_shares = num_positions * self.shares_per_position
+            position_cost = total_shares * stock_price
+
+            # 如果超過總預算，調整
+            if total_cost + position_cost > self.max_portfolio_value:
+                # 重新計算剩餘預算可以買多少張
+                remaining_budget = self.max_portfolio_value - total_cost
+                num_positions = int(remaining_budget / (stock_price * self.shares_per_position))
+
+                if num_positions < 1:
+                    # 預算不足，跳過此信號
+                    logger.warning(f"Insufficient budget for signal {row['sid']}, skipping")
+                    continue
+
+                total_shares = num_positions * self.shares_per_position
+                position_cost = total_shares * stock_price
+
+            total_cost += position_cost
+
+            position_sizing.append({
+                'rank': idx + 1,
+                'sid': row['sid'],
+                'name': row.get('name', ''),
+                'price': stock_price,
+                'combined_score': float(row['combined_score']),
+                'num_positions': num_positions,
+                'total_shares': total_shares,
+                'position_cost': position_cost,
+                'turnover': float(row['turnover'])
+            })
+
+        logger.info(f"Position sizing: {len(position_sizing)} positions, Total cost: ${total_cost:,.2f}")
+
+        return position_sizing
+
     def _compute_stats(self, signals_df: pd.DataFrame) -> dict:
         """計算信號統計"""
         stats = {
@@ -257,7 +335,7 @@ class DailySignalPipeline:
 
         return stats
 
-    def _save_results(self, signals_df: pd.DataFrame, validation_report: dict, stats: dict) -> dict:
+    def _save_results(self, signals_df: pd.DataFrame, validation_report: dict, stats: dict, position_sizing: list) -> dict:
         """保存結果到文件"""
         date_str = self.previous_date.strftime("%Y%m%d")
 
@@ -289,33 +367,30 @@ class DailySignalPipeline:
             }, f, indent=2)
         logger.info(f"✓ Saved stats to {stats_path}")
 
-        # 保存最終信號到 JSON (用於交易執行)
-        final_signals = signals_df[signals_df['final_signal'] == True]
-        execution_signals = []
-        for _, row in final_signals.iterrows():
-            execution_signals.append({
-                'sid': row['sid'],
-                'name': row.get('name', ''),  # 使用 get() 處理缺失的 'name'
-                'price': float(row['close']),
-                'turnover': float(row['turnover']),
-                'combined_score': float(row['combined_score']) if 'combined_score' in row else 0
-            })
-
+        # 保存位置配置到 JSON (用於交易執行)
         execution_path = self.results_dir / f"{date_str}_execution.json"
+        total_cost = sum(p['position_cost'] for p in position_sizing)
+
         with open(execution_path, 'w') as f:
             json.dump({
                 'date': self.previous_date.strftime("%Y-%m-%d"),
                 'execution_date': self.target_date.strftime("%Y-%m-%d"),
                 'timestamp': datetime.now().isoformat(),
-                'num_signals': len(execution_signals),
-                'signals': execution_signals
-            }, f, indent=2)
-        logger.info(f"✓ Saved execution signals to {execution_path}")
+                'portfolio': {
+                    'max_value': self.max_portfolio_value,
+                    'total_cost': total_cost,
+                    'available_cash': self.max_portfolio_value - total_cost,
+                    'num_positions': len(position_sizing)
+                },
+                'positions': position_sizing
+            }, f, indent=2, default=str)
+        logger.info(f"✓ Saved execution plan to {execution_path}")
+        logger.info(f"  Portfolio: ${total_cost:,.2f} / ${self.max_portfolio_value:,.2f}")
 
         return {
             'date': self.previous_date.strftime("%Y-%m-%d"),
             'execution_date': self.target_date.strftime("%Y-%m-%d"),
-            'signals': execution_signals,
+            'position_sizing': position_sizing,
             'stats': stats,
             'validation': validation_report,
             'files': {
@@ -331,14 +406,14 @@ class DailySignalPipeline:
         report_path = self.results_dir / f"{date_str}_report.txt"
 
         stats = result['stats']
-        signals = result['signals']
+        position_sizing = result['position_sizing']
         validation = result['validation']
 
         with open(report_path, 'w', encoding='utf-8') as f:
-            f.write("=" * 75 + "\n")
-            f.write(f"日信號生成報告 - {result['date']}\n")
+            f.write("=" * 80 + "\n")
+            f.write(f"隔日做空訊號清單 - {result['date']} (執行日: {result['execution_date']})\n")
             f.write(f"生成時間: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
-            f.write("=" * 75 + "\n\n")
+            f.write("=" * 80 + "\n\n")
 
             f.write("【交易信號統計】\n")
             f.write(f"基礎信號: {stats['base_signals']}\n")
@@ -353,17 +428,25 @@ class DailySignalPipeline:
             f.write(f"合規率: {validation['compliance_rate']:.1f}%\n")
             f.write(f"警告信號: {validation.get('below_alert', 0)}\n\n")
 
-            f.write("【信號明細】\n")
-            if len(signals) > 0:
-                f.write("代碼\t名稱\t\t\t價格\t成交額\t綜合分數\n")
-                f.write("-" * 60 + "\n")
-                for sig in signals:
-                    f.write(f"{sig['sid']}\t{sig['name']:<15}\t{sig['price']:.2f}\t{sig['turnover']:.2f}M\t{sig['combined_score']:.2f}\n")
+            f.write("【資產配置】\n")
+            f.write(f"最大投資額: ${self.max_portfolio_value:,.0f}\n")
+            total_cost = sum(p['position_cost'] for p in position_sizing)
+            f.write(f"已分配: ${total_cost:,.2f}\n")
+            f.write(f"可用現金: ${self.max_portfolio_value - total_cost:,.2f}\n")
+            f.write(f"配置持倉數: {len(position_sizing)}\n\n")
+
+            f.write("【做空清單】(按綜合分數排序)\n")
+            if len(position_sizing) > 0:
+                f.write("排名 代碼  名稱           價格      張數  股數   投資額      成交額  評分\n")
+                f.write("-" * 85 + "\n")
+                for pos in position_sizing:
+                    f.write(f"{pos['rank']:2d}   {pos['sid']:<5} {pos['name']:<12} {pos['price']:>8.2f}  {pos['num_positions']:>3d}  {pos['total_shares']:>5d}  ${pos['position_cost']:>10,.0f}  {pos['turnover']:>6.2f}M  {pos['combined_score']:>5.1f}\n")
             else:
                 f.write("無信號\n")
 
-            f.write("\n" + "=" * 75 + "\n")
-            f.write("報告結束\n")
+            f.write("\n" + "=" * 80 + "\n")
+            f.write("清單結束 - 隔日開盤做空執行\n")
+            f.write("=" * 80 + "\n")
 
         logger.info(f"✓ Generated report: {report_path}")
 

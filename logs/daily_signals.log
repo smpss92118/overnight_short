@@ -258,3 +258,77 @@ KeyError: 'close'
 2026-01-01 15:28:57,485 - __main__ - INFO - ===========================================================================
 2026-01-01 15:28:57,485 - __main__ - INFO - ✅ Daily signal generation completed successfully!
 2026-01-01 15:28:57,485 - __main__ - INFO - ===========================================================================
+2026-01-01 15:39:39,980 - __main__ - INFO - Pipeline initialized for 2025-12-31
+2026-01-01 15:39:39,980 - __main__ - INFO - Previous trading date: 2025-12-30
+2026-01-01 15:39:39,980 - __main__ - INFO - ===========================================================================
+2026-01-01 15:39:39,980 - __main__ - INFO - Starting daily signal generation for 2025-12-31
+2026-01-01 15:39:39,980 - __main__ - INFO - ===========================================================================
+2026-01-01 15:39:39,980 - __main__ - INFO - Step 1: Loading data...
+2026-01-01 15:39:39,980 - __main__ - INFO - Loading data from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet...
+2026-01-01 15:39:39,981 - __main__ - ERROR - ❌ Pipeline failed: Parquet directory /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet/raw/daily_quotes_parquet does not exist
+Traceback (most recent call last):
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/pipeline/daily_signal_generator.py", line 91, in run
+    data = self._load_data()
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/pipeline/daily_signal_generator.py", line 136, in _load_data
+    data = prepare_backtest_data(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/utils/data_loader.py", line 153, in prepare_backtest_data
+    df = loader.load_daily_quotes(start_date, end_date)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/utils/data_loader.py", line 36, in load_daily_quotes
+    raise ValueError(f"Parquet directory {parquet_dir} does not exist")
+ValueError: Parquet directory /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet/raw/daily_quotes_parquet does not exist
+2026-01-01 15:39:52,764 - __main__ - INFO - Pipeline initialized for 2025-12-31
+2026-01-01 15:39:52,765 - __main__ - INFO - Previous trading date: 2025-12-30
+2026-01-01 15:39:52,765 - __main__ - INFO - ===========================================================================
+2026-01-01 15:39:52,765 - __main__ - INFO - Starting daily signal generation for 2025-12-31
+2026-01-01 15:39:52,765 - __main__ - INFO - ===========================================================================
+2026-01-01 15:39:52,766 - __main__ - INFO - Step 1: Loading data...
+2026-01-01 15:39:52,766 - __main__ - INFO - Loading data from /Users/sony/ml_stock/stock/data...
+2026-01-01 15:39:52,766 - utils.data_loader - INFO - Loading parquet files from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet
+2026-01-01 15:39:53,965 - utils.data_loader - INFO - Loaded 1533466 records from 724 files
+2026-01-01 15:39:53,967 - utils.data_loader - INFO - Date range: 2023-01-03 to 2025-12-30
+2026-01-01 15:39:53,995 - utils.data_loader - INFO - Unique stocks: 2294
+2026-01-01 15:39:54,099 - utils.data_loader - INFO - Data quality report: {'null_values': {'open': 169}, 'extreme_moves': '670 records with >20% intraday move', 'limit_up_count': 6409, 'limit_down_count': 2279}
+2026-01-01 15:39:54,211 - utils.data_loader - INFO - Prepared backtest data with shape (1533466, 13)
+2026-01-01 15:39:54,213 - utils.data_loader - INFO - Turnover range: 0.00M - 130.12M
+2026-01-01 15:39:54,424 - __main__ - INFO - Loaded 1913 records for 2025-12-30
+2026-01-01 15:39:54,424 - __main__ - INFO - Unique stocks: 1913
+2026-01-01 15:39:54,424 - __main__ - INFO - Step 2: Computing factors...
+2026-01-01 15:39:54,424 - __main__ - INFO - Initializing factor engine...
+2026-01-01 15:39:54,660 - analysis.factor_engine - INFO - FactorEngine initialized with 1533466 records
+2026-01-01 15:39:54,660 - analysis.factor_engine - INFO - Generating all candidate factors...
+2026-01-01 15:39:56,942 - analysis.factor_engine - INFO - Added 9 volume factors
+2026-01-01 15:39:57,797 - analysis.factor_engine - INFO - Added 10 turnover factors
+2026-01-01 15:39:58,383 - analysis.factor_engine - INFO - Added 7 volatility factors
+2026-01-01 15:39:58,495 - analysis.factor_engine - INFO - Added 9 price_position factors
+2026-01-01 15:39:59,383 - analysis.factor_engine - INFO - Added 6 momentum factors
+2026-01-01 15:40:01,966 - analysis.factor_engine - INFO - Added 5 ranking factors
+2026-01-01 15:40:04,613 - analysis.factor_engine - INFO - Added 4 hybrid factors
+2026-01-01 15:40:04,636 - analysis.factor_engine - INFO - Generated 50 factors (excluding sid, name, date, close, is_limit_up)
+2026-01-01 15:40:04,636 - __main__ - INFO - Computed 55 factors
+2026-01-01 15:40:04,648 - __main__ - INFO - Step 3: Generating signals...
+2026-01-01 15:40:04,648 - __main__ - INFO - Initializing signal generator...
+2026-01-01 15:40:07,443 - strategy.signal_generator - INFO - SignalGenerator initialized with 1533466 records
+2026-01-01 15:40:07,449 - strategy.signal_generator - INFO - Generating percentile ranking signal with factors: ['volume_vol_ratio_1d', 'volume_vol_ratio_5d', 'volume_vol_change_pct_1d', 'turnover_turnover_ratio_5d', 'turnover_turnover_ratio_1d']
+2026-01-01 15:40:07,450 - strategy.signal_generator - INFO - Weights: {'volume_vol_ratio_1d': 0.2, 'volume_vol_ratio_5d': 0.2, 'volume_vol_change_pct_1d': 0.2, 'turnover_turnover_ratio_5d': 0.2, 'turnover_turnover_ratio_1d': 0.2}
+2026-01-01 15:40:07,450 - strategy.signal_generator - INFO - Threshold: 80 percentile
+2026-01-01 15:40:08,821 - strategy.signal_generator - INFO - Signal generation complete. Stats: {'total_records': 1533466, 'base_signals': 803, 'final_signals': 200, 'avg_signals_per_day': 0.2766251728907331, 'high_score_signals': 277501, 'avg_combined_score': 50.231687754086224, 'median_combined_score': 49.77058137210453}
+2026-01-01 15:40:08,821 - __main__ - INFO - Signal statistics: {'total_records': 1533466, 'base_signals': 803, 'final_signals': 200, 'avg_signals_per_day': 0.2766251728907331, 'high_score_signals': 277501, 'avg_combined_score': 50.231687754086224, 'median_combined_score': 49.77058137210453}
+2026-01-01 15:40:09,273 - __main__ - INFO - Generated 1913 signals for 2025-12-30
+2026-01-01 15:40:09,366 - __main__ - INFO - Step 4: Validating liquidity...
+2026-01-01 15:40:09,367 - __main__ - INFO - Liquidity validation: 2/2 passed
+2026-01-01 15:40:09,367 - __main__ - INFO - Step 5: Computing statistics...
+2026-01-01 15:40:09,367 - __main__ - INFO - Step 5.5: Calculating position sizing...
+2026-01-01 15:40:09,367 - __main__ - INFO - Position sizing: 2 positions, Total cost: $361,900.00
+2026-01-01 15:40:09,368 - __main__ - INFO - Step 6: Saving results...
+2026-01-01 15:40:09,445 - __main__ - INFO - ✓ Saved signals to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_signals.csv
+2026-01-01 15:40:09,446 - __main__ - INFO - ✓ Saved stats to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_stats.json
+2026-01-01 15:40:09,447 - __main__ - INFO - ✓ Saved execution plan to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_execution.json
+2026-01-01 15:40:09,447 - __main__ - INFO -   Portfolio: $361,900.00 / $500,000.00
+2026-01-01 15:40:09,447 - __main__ - INFO - Step 7: Generating report...
+2026-01-01 15:40:09,447 - __main__ - INFO - ✓ Generated report: /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_report.txt
+2026-01-01 15:40:09,447 - __main__ - INFO - ===========================================================================
+2026-01-01 15:40:09,447 - __main__ - INFO - ✅ Daily signal generation completed successfully!
+2026-01-01 15:40:09,447 - __main__ - INFO - ===========================================================================

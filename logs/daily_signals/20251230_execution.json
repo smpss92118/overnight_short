@@ -1,22 +1,35 @@
 {
   "date": "2025-12-30",
   "execution_date": "2025-12-31",
-  "timestamp": "2026-01-01T15:28:57.485491",
-  "num_signals": 2,
-  "signals": [
+  "timestamp": "2026-01-01T15:40:09.447113",
+  "portfolio": {
+    "max_value": 500000,
+    "total_cost": 361900.0,
+    "available_cash": 138100.0,
+    "num_positions": 2
+  },
+  "positions": [
     {
+      "rank": 1,
       "sid": "2344",
       "name": "",
       "price": 83.7,
-      "turnover": 33.925869899999995,
-      "combined_score": 88.21745948771563
+      "combined_score": 88.21745948771563,
+      "num_positions": 2,
+      "total_shares": 2000,
+      "position_cost": 167400.0,
+      "turnover": 33.925869899999995
     },
     {
+      "rank": 2,
       "sid": "2408",
       "name": "",
       "price": 194.5,
-      "turnover": 29.5855895,
-      "combined_score": 87.21380031364349
+      "combined_score": 87.21380031364349,
+      "num_positions": 1,
+      "total_shares": 1000,
+      "position_cost": 194500.0,
+      "turnover": 29.5855895
     }
   ]
 }
