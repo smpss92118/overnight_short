@@ -137,16 +137,26 @@ def run_single_backtest(config_path: str, config_name: str) -> Dict:
             max_portfolio_value=config['backtest_params']['capital_constraint']
         )
 
-        trades_df = backtester.run_backtest()
+        trades_df, daily_returns_df = backtester.run(turnover_threshold=config['stock_pool']['turnover_threshold'])
         logger.info(f"✓ 執行交易: {len(trades_df)} 筆")
 
         # 6. 計算績效指標
         logger.info("📈 計算績效指標...")
         if len(trades_df) > 0:
-            metrics = PerformanceMetrics.calculate(trades_df, backtest_data)
-            logger.info(f"✓ Sharpe: {metrics.get('sharpe_ratio', 0):.4f}")
-            logger.info(f"✓ 年化報酬: {metrics.get('annualized_return', 0):.2%}")
-            logger.info(f"✓ 最大回撤: {metrics.get('max_drawdown', 0):.2%}")
+            metrics = backtester.get_performance_metrics(trades_df, daily_returns_df)
+            if isinstance(metrics, dict):
+                logger.info(f"✓ Sharpe: {metrics.get('sharpe_ratio', 0):.4f}")
+                logger.info(f"✓ 年化報酬: {metrics.get('annualized_return', 0):.2%}")
+                logger.info(f"✓ 最大回撤: {metrics.get('max_drawdown', 0):.2%}")
+            else:
+                # 如果返回 PerformanceMetrics 物件，轉換為字典
+                metrics = {
+                    'sharpe_ratio': getattr(metrics, 'sharpe_ratio', 0),
+                    'annualized_return': getattr(metrics, 'annualized_return', 0),
+                    'max_drawdown': getattr(metrics, 'max_drawdown', 0),
+                    'win_rate': getattr(metrics, 'win_rate', 0),
+                    'annualized_volatility': getattr(metrics, 'annualized_volatility', 0)
+                }
         else:
             logger.warning("⚠️ 沒有執行任何交易")
             metrics = {}
