@@ -108,11 +108,11 @@ class DailySignalPipeline:
 
             # Step 5.5: 計算位置大小
             logger.info("Step 5.5: Calculating position sizing...")
-            position_sizing = self._calculate_position_sizing(signals_df)
+            position_sizing, excluded_signals = self._calculate_position_sizing(signals_df)
 
             # Step 6: 保存結果
             logger.info("Step 6: Saving results...")
-            result = self._save_results(signals_df, validation_report, stats, position_sizing)
+            result = self._save_results(signals_df, validation_report, stats, position_sizing, excluded_signals)
 
             # Step 7: 生成報告
             logger.info("Step 7: Generating report...")
@@ -252,7 +252,7 @@ class DailySignalPipeline:
 
         return report
 
-    def _calculate_position_sizing(self, signals_df: pd.DataFrame) -> list:
+    def _calculate_position_sizing(self, signals_df: pd.DataFrame) -> tuple:
         """
         計算每個信號的位置大小
 
@@ -263,12 +263,14 @@ class DailySignalPipeline:
         - 資金均勻分配（每個信號分配相同預算）
 
         Returns:
-            包含位置大小信息的列表
+            (position_sizing, excluded_signals) tuple
+            - position_sizing: 成功分配的信號列表
+            - excluded_signals: 被剔除的信號及原因
         """
         final_signals = signals_df[signals_df['final_signal'] == True].copy()
 
         if len(final_signals) == 0:
-            return []
+            return [], []
 
         # 按綜合分數從高到低排序
         final_signals = final_signals.sort_values('combined_score', ascending=False)
@@ -277,10 +279,16 @@ class DailySignalPipeline:
         budget_per_signal = self.max_portfolio_value / len(final_signals)
 
         position_sizing = []
+        excluded_signals = []
         total_cost = 0
+        rank = 1
 
-        for idx, (_, row) in enumerate(final_signals.iterrows()):
+        for _, row in final_signals.iterrows():
             stock_price = float(row['close'])
+            sid = row['sid']
+            name = row.get('name', '')
+            score = float(row['combined_score'])
+            turnover = float(row['turnover'])
 
             # 計算能買多少張
             num_shares_possible = int(budget_per_signal / (stock_price * self.shares_per_position))
@@ -289,15 +297,26 @@ class DailySignalPipeline:
             total_shares = num_positions * self.shares_per_position
             position_cost = total_shares * stock_price
 
-            # 如果超過總預算，調整
+            # 檢查預算限制
             if total_cost + position_cost > self.max_portfolio_value:
                 # 重新計算剩餘預算可以買多少張
                 remaining_budget = self.max_portfolio_value - total_cost
                 num_positions = int(remaining_budget / (stock_price * self.shares_per_position))
 
                 if num_positions < 1:
-                    # 預算不足，跳過此信號
-                    logger.warning(f"Insufficient budget for signal {row['sid']}, skipping")
+                    # 預算不足，記錄被剔除的信號
+                    exclude_reason = f"預算不足: 需要 ${position_cost:,.0f}, 剩餘 ${remaining_budget:,.0f}, 單張成本 ${stock_price * self.shares_per_position:,.0f}"
+                    excluded_signals.append({
+                        'sid': sid,
+                        'name': name,
+                        'price': stock_price,
+                        'combined_score': score,
+                        'turnover': turnover,
+                        'reason': exclude_reason,
+                        'min_cost': stock_price * self.shares_per_position,
+                        'available_budget': remaining_budget
+                    })
+                    logger.warning(f"信號 {sid} 被剔除: {exclude_reason}")
                     continue
 
                 total_shares = num_positions * self.shares_per_position
@@ -306,20 +325,21 @@ class DailySignalPipeline:
             total_cost += position_cost
 
             position_sizing.append({
-                'rank': idx + 1,
-                'sid': row['sid'],
-                'name': row.get('name', ''),
+                'rank': rank,
+                'sid': sid,
+                'name': name,
                 'price': stock_price,
-                'combined_score': float(row['combined_score']),
+                'combined_score': score,
                 'num_positions': num_positions,
                 'total_shares': total_shares,
                 'position_cost': position_cost,
-                'turnover': float(row['turnover'])
+                'turnover': turnover
             })
+            rank += 1
 
-        logger.info(f"Position sizing: {len(position_sizing)} positions, Total cost: ${total_cost:,.2f}")
+        logger.info(f"Position sizing: {len(position_sizing)} positions, Total cost: ${total_cost:,.2f}, Excluded: {len(excluded_signals)}")
 
-        return position_sizing
+        return position_sizing, excluded_signals
 
     def _compute_stats(self, signals_df: pd.DataFrame) -> dict:
         """計算信號統計"""
@@ -335,7 +355,7 @@ class DailySignalPipeline:
 
         return stats
 
-    def _save_results(self, signals_df: pd.DataFrame, validation_report: dict, stats: dict, position_sizing: list) -> dict:
+    def _save_results(self, signals_df: pd.DataFrame, validation_report: dict, stats: dict, position_sizing: list, excluded_signals: list) -> dict:
         """保存結果到文件"""
         date_str = self.previous_date.strftime("%Y%m%d")
 
@@ -391,6 +411,7 @@ class DailySignalPipeline:
             'date': self.previous_date.strftime("%Y-%m-%d"),
             'execution_date': self.target_date.strftime("%Y-%m-%d"),
             'position_sizing': position_sizing,
+            'excluded_signals': excluded_signals,
             'stats': stats,
             'validation': validation_report,
             'files': {
@@ -407,6 +428,7 @@ class DailySignalPipeline:
 
         stats = result['stats']
         position_sizing = result['position_sizing']
+        excluded_signals = result.get('excluded_signals', [])
         validation = result['validation']
 
         with open(report_path, 'w', encoding='utf-8') as f:
@@ -442,7 +464,20 @@ class DailySignalPipeline:
                 for pos in position_sizing:
                     f.write(f"{pos['rank']:2d}   {pos['sid']:<5} {pos['name']:<12} {pos['price']:>8.2f}  {pos['num_positions']:>3d}  {pos['total_shares']:>5d}  ${pos['position_cost']:>10,.0f}  {pos['turnover']:>6.2f}M  {pos['combined_score']:>5.1f}\n")
             else:
-                f.write("無信號\n")
+                f.write("無信號\n\n")
+
+            # 被剔除信號分析
+            if len(excluded_signals) > 0:
+                f.write("\n【被剔除信號分析】\n")
+                f.write(f"被剔除信號數: {len(excluded_signals)}\n\n")
+                for exc in excluded_signals:
+                    f.write(f"代碼: {exc['sid']}\n")
+                    f.write(f"名稱: {exc['name']}\n")
+                    f.write(f"價格: ${exc['price']:,.2f}\n")
+                    f.write(f"綜合分數: {exc['combined_score']:.2f}\n")
+                    f.write(f"成交額: {exc['turnover']:.2f}M\n")
+                    f.write(f"剔除原因: {exc['reason']}\n")
+                    f.write("-" * 50 + "\n")
 
             f.write("\n" + "=" * 80 + "\n")
             f.write("清單結束 - 隔日開盤做空執行\n")
