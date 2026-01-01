@@ -73,10 +73,14 @@ class LiftupFilterBacktester:
         """生成 Plan B 基準信號 (無過濾)"""
         logging.info("【Step 3a】📊 生成 Plan B 基準信號 (無過濾)...")
 
-        # Plan B 配置
-        generator = SignalGenerator(self.factors)
+        # Plan B 配置 (equal weights)
+        plan_b_factors = self.get_plan_b_factors()
+        factor_weights = {f: 1.0/len(plan_b_factors) for f in plan_b_factors}
+
+        generator = SignalGenerator(self.data, self.factors)
         signals_df, stats = generator.generate_aggressive_signal(
-            factor_names=self.get_plan_b_factors(),
+            factor_names=plan_b_factors,
+            factor_weights=factor_weights,
             combined_threshold=65,
             max_positions_per_day=30,
             turnover_threshold=10.0,
@@ -85,8 +89,18 @@ class LiftupFilterBacktester:
         )
 
         baseline_signals = signals_df[signals_df['final_signal']].copy()
+
+        # 合併 is_limit_up 欄位
+        is_limit_up_info = self.data[['date', 'sid', 'is_limit_up']].drop_duplicates()
+        baseline_signals = baseline_signals.merge(
+            is_limit_up_info,
+            on=['date', 'sid'],
+            how='left'
+        )
+
         logging.info(f"✓ 基準信號: {baseline_signals.shape[0]:,} 筆")
-        logging.info(f"  └─ 包含漳停: {baseline_signals['is_limit_up'].sum():,} ({baseline_signals['is_limit_up'].sum()/len(baseline_signals)*100:.2f}%)")
+        liftup_count = baseline_signals['is_limit_up'].sum() if 'is_limit_up' in baseline_signals.columns else 0
+        logging.info(f"  └─ 包含漳停: {int(liftup_count):,} ({liftup_count/len(baseline_signals)*100:.2f}%)" if len(baseline_signals) > 0 else "  └─ 包含漳停: 0")
 
         return baseline_signals
 
@@ -95,11 +109,19 @@ class LiftupFilterBacktester:
         logging.info("【過濾】應用策略 C: 排除前一日漳停...")
 
         # 排除前一日漳停
+        if 'momentum_is_limit_up_flag' not in signals_df.columns:
+            logging.warning("  ⚠ momentum_is_limit_up_flag 欄位缺失, 跳過此過濾")
+            return signals_df
+
         filtered = signals_df[signals_df['momentum_is_limit_up_flag'] == 0].copy()
 
         excluded = len(signals_df) - len(filtered)
         logging.info(f"✓ 排除: {excluded:,} ({excluded/len(signals_df)*100:.1f}%)")
-        logging.info(f"✓ 漳停消除: {signals_df['is_limit_up'].sum():,} → {filtered['is_limit_up'].sum():,} ({(1 - filtered['is_limit_up'].sum()/signals_df['is_limit_up'].sum())*100:.1f}%)")
+
+        if 'is_limit_up' in filtered.columns:
+            liftup_before = signals_df['is_limit_up'].sum()
+            liftup_after = filtered['is_limit_up'].sum()
+            logging.info(f"✓ 漳停消除: {int(liftup_before):,} → {int(liftup_after):,} ({(1 - liftup_after/liftup_before)*100:.1f}%)" if liftup_before > 0 else "✓ 漳停消除: 0 → 0")
 
         return filtered
 
@@ -124,12 +146,17 @@ class LiftupFilterBacktester:
             p90 = self.factors[factor].quantile(0.90)
             mask = filtered[factor] <= p90
             excluded = (~mask).sum()
-            logging.info(f"  {factor}: 排除 {excluded:,} ({excluded/len(filtered)*100:.1f}%)")
+            if len(filtered) > 0:
+                logging.info(f"  {factor}: 排除 {excluded:,} ({excluded/len(filtered)*100:.1f}%)")
             filtered = filtered[mask]
 
         excluded_total = len(signals_df) - len(filtered)
         logging.info(f"✓ 總排除: {excluded_total:,} ({excluded_total/len(signals_df)*100:.1f}%)")
-        logging.info(f"✓ 漳停消除: {signals_df['is_limit_up'].sum():,} → {filtered['is_limit_up'].sum():,}")
+
+        if 'is_limit_up' in filtered.columns:
+            liftup_before = signals_df['is_limit_up'].sum()
+            liftup_after = filtered['is_limit_up'].sum()
+            logging.info(f"✓ 漳停消除: {int(liftup_before):,} → {int(liftup_after):,}")
 
         return filtered
 
@@ -150,12 +177,16 @@ class LiftupFilterBacktester:
         metrics_obj = backtester.get_performance_metrics(filtered_trades, daily_returns_df)
         metrics = metrics_obj.calculate_all_metrics()
 
+        # 計算信號中的漳停數
+        liftup_in_signals = signals_df['is_limit_up'].sum() if 'is_limit_up' in signals_df.columns else 0
+        liftup_in_trades = filtered_trades['limit_up_delays'].sum() if 'limit_up_delays' in filtered_trades.columns else 0
+
         result = {
             'version': version_name,
             'signal_count': len(signals_df),
             'trade_count': len(filtered_trades),
-            'liftup_in_signals': signals_df['is_limit_up'].sum(),
-            'liftup_in_trades': filtered_trades['limit_up_delays'].sum(),
+            'liftup_in_signals': int(liftup_in_signals),
+            'liftup_in_trades': int(liftup_in_trades),
             'sharpe': float(metrics.get('sharpe_ratio', 0)),
             'annual_return': float(metrics.get('annualized_return', 0)),
             'max_drawdown': float(metrics.get('max_drawdown', 0)),
