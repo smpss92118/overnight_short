@@ -1,0 +1,22 @@
+{
+  "date": "2025-12-30",
+  "execution_date": "2025-12-31",
+  "timestamp": "2026-01-01T15:28:57.485491",
+  "num_signals": 2,
+  "signals": [
+    {
+      "sid": "2344",
+      "name": "",
+      "price": 83.7,
+      "turnover": 33.925869899999995,
+      "combined_score": 88.21745948771563
+    },
+    {
+      "sid": "2408",
+      "name": "",
+      "price": 194.5,
+      "turnover": 29.5855895,
+      "combined_score": 87.21380031364349
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+2026-01-01 15:26:16,805 - __main__ - INFO - Pipeline initialized for 2025-12-31
+2026-01-01 15:26:16,805 - __main__ - INFO - Previous trading date: 2025-12-30
+2026-01-01 15:26:16,805 - __main__ - INFO - ===========================================================================
+2026-01-01 15:26:16,806 - __main__ - INFO - Starting daily signal generation for 2025-12-31
+2026-01-01 15:26:16,806 - __main__ - INFO - ===========================================================================
+2026-01-01 15:26:16,806 - __main__ - INFO - Step 1: Loading data...
+2026-01-01 15:26:16,806 - __main__ - INFO - Loading data from /Users/sony/ml_stock/dilsy_short/overnight/data...
+2026-01-01 15:26:16,806 - utils.data_loader - INFO - Loading parquet files from /Users/sony/ml_stock/dilsy_short/overnight/data/raw/daily_quotes_parquet
+2026-01-01 15:26:17,995 - utils.data_loader - INFO - Loaded 1531490 records from 723 files
+2026-01-01 15:26:17,998 - utils.data_loader - INFO - Date range: 2023-01-04 to 2025-12-30
+2026-01-01 15:26:18,024 - utils.data_loader - INFO - Unique stocks: 2294
+2026-01-01 15:26:18,124 - utils.data_loader - INFO - Data quality report: {'null_values': {'open': 168}, 'extreme_moves': '670 records with >20% intraday move', 'limit_up_count': 6407, 'limit_down_count': 2277}
+2026-01-01 15:26:18,230 - utils.data_loader - INFO - Prepared backtest data with shape (1531490, 13)
+2026-01-01 15:26:18,232 - utils.data_loader - INFO - Turnover range: 0.00M - 130.12M
+2026-01-01 15:26:18,437 - __main__ - INFO - Loaded 1913 records for 2025-12-30
+2026-01-01 15:26:18,438 - __main__ - INFO - Unique stocks: 1913
+2026-01-01 15:26:18,438 - __main__ - INFO - Step 2: Computing factors...
+2026-01-01 15:26:18,438 - __main__ - INFO - Initializing factor engine...
+2026-01-01 15:26:18,633 - analysis.factor_engine - INFO - FactorEngine initialized with 1531490 records
+2026-01-01 15:26:18,634 - analysis.factor_engine - INFO - Generating all candidate factors...
+2026-01-01 15:26:20,724 - analysis.factor_engine - INFO - Added 9 volume factors
+2026-01-01 15:26:21,488 - analysis.factor_engine - INFO - Added 10 turnover factors
+2026-01-01 15:26:22,194 - analysis.factor_engine - INFO - Added 7 volatility factors
+2026-01-01 15:26:22,291 - analysis.factor_engine - INFO - Added 9 price_position factors
+2026-01-01 15:26:23,013 - analysis.factor_engine - INFO - Added 6 momentum factors
+2026-01-01 15:26:25,089 - analysis.factor_engine - INFO - Added 5 ranking factors
+2026-01-01 15:26:27,084 - analysis.factor_engine - INFO - Added 4 hybrid factors
+2026-01-01 15:26:27,104 - analysis.factor_engine - INFO - Generated 50 factors (excluding sid, name, date, close, is_limit_up)
+2026-01-01 15:26:27,104 - __main__ - INFO - Computed 55 factors
+2026-01-01 15:26:27,115 - __main__ - INFO - Step 3: Generating signals...
+2026-01-01 15:26:27,115 - __main__ - INFO - Initializing signal generator...
+2026-01-01 15:26:29,667 - strategy.signal_generator - INFO - SignalGenerator initialized with 1531490 records
+2026-01-01 15:26:29,671 - strategy.signal_generator - INFO - Generating percentile ranking signal with factors: ['volume_vol_ratio_1d', 'volume_vol_ratio_5d', 'volume_vol_change_pct_1d', 'turnover_turnover_ratio_5d', 'turnover_turnover_ratio_1d']
+2026-01-01 15:26:29,671 - strategy.signal_generator - INFO - Weights: {'volume_vol_ratio_1d': 0.2, 'volume_vol_ratio_5d': 0.2, 'volume_vol_change_pct_1d': 0.2, 'turnover_turnover_ratio_5d': 0.2, 'turnover_turnover_ratio_1d': 0.2}
+2026-01-01 15:26:29,671 - strategy.signal_generator - INFO - Threshold: 80 percentile
+2026-01-01 15:26:30,906 - strategy.signal_generator - INFO - Signal generation complete. Stats: {'total_records': 1531490, 'base_signals': 803, 'final_signals': 199, 'avg_signals_per_day': 0.2756232686980609, 'high_score_signals': 277126, 'avg_combined_score': 50.231160666964364, 'median_combined_score': 49.76960560377646}
+2026-01-01 15:26:30,906 - __main__ - INFO - Signal statistics: {'total_records': 1531490, 'base_signals': 803, 'final_signals': 199, 'avg_signals_per_day': 0.2756232686980609, 'high_score_signals': 277126, 'avg_combined_score': 50.231160666964364, 'median_combined_score': 49.76960560377646}
+2026-01-01 15:26:31,083 - __main__ - INFO - Generated 1913 signals for 2025-12-30
+2026-01-01 15:26:31,142 - __main__ - INFO - Step 4: Validating liquidity...
+2026-01-01 15:26:31,142 - __main__ - INFO - Liquidity validation: 2/2 passed
+2026-01-01 15:26:31,142 - __main__ - INFO - Step 5: Computing statistics...
+2026-01-01 15:26:31,143 - __main__ - INFO - Step 6: Saving results...
+2026-01-01 15:26:31,220 - __main__ - INFO - ✓ Saved signals to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_signals.csv
+2026-01-01 15:26:31,221 - __main__ - ERROR - ❌ Pipeline failed: Object of type int64 is not JSON serializable
+Traceback (most recent call last):
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/pipeline/daily_signal_generator.py", line 106, in run
+    result = self._save_results(signals_df, validation_report, stats)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/pipeline/daily_signal_generator.py", line 257, in _save_results
+    json.dump({
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/json/__init__.py", line 179, in dump
+    for chunk in iterable:
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/json/encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/json/encoder.py", line 439, in _iterencode
+    o = _default(o)
+        ^^^^^^^^^^^
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type int64 is not JSON serializable
+2026-01-01 15:26:46,822 - __main__ - INFO - Pipeline initialized for 2025-12-31
+2026-01-01 15:26:46,822 - __main__ - INFO - Previous trading date: 2025-12-30
+2026-01-01 15:26:46,822 - __main__ - INFO - ===========================================================================
+2026-01-01 15:26:46,822 - __main__ - INFO - Starting daily signal generation for 2025-12-31
+2026-01-01 15:26:46,822 - __main__ - INFO - ===========================================================================
+2026-01-01 15:26:46,822 - __main__ - INFO - Step 1: Loading data...
+2026-01-01 15:26:46,822 - __main__ - INFO - Loading data from /Users/sony/ml_stock/dilsy_short/overnight/data...
+2026-01-01 15:26:46,822 - utils.data_loader - INFO - Loading parquet files from /Users/sony/ml_stock/dilsy_short/overnight/data/raw/daily_quotes_parquet
+2026-01-01 15:26:47,721 - utils.data_loader - INFO - Loaded 1531490 records from 723 files
+2026-01-01 15:26:47,722 - utils.data_loader - INFO - Date range: 2023-01-04 to 2025-12-30
+2026-01-01 15:26:47,745 - utils.data_loader - INFO - Unique stocks: 2294
+2026-01-01 15:26:47,832 - utils.data_loader - INFO - Data quality report: {'null_values': {'open': 168}, 'extreme_moves': '670 records with >20% intraday move', 'limit_up_count': 6407, 'limit_down_count': 2277}
+2026-01-01 15:26:47,923 - utils.data_loader - INFO - Prepared backtest data with shape (1531490, 13)
+2026-01-01 15:26:47,925 - utils.data_loader - INFO - Turnover range: 0.00M - 130.12M
+2026-01-01 15:26:48,096 - __main__ - INFO - Loaded 1913 records for 2025-12-30
+2026-01-01 15:26:48,096 - __main__ - INFO - Unique stocks: 1913
+2026-01-01 15:26:48,096 - __main__ - INFO - Step 2: Computing factors...
+2026-01-01 15:26:48,096 - __main__ - INFO - Initializing factor engine...
+2026-01-01 15:26:48,245 - analysis.factor_engine - INFO - FactorEngine initialized with 1531490 records
+2026-01-01 15:26:48,245 - analysis.factor_engine - INFO - Generating all candidate factors...
+2026-01-01 15:26:50,000 - analysis.factor_engine - INFO - Added 9 volume factors
+2026-01-01 15:26:50,661 - analysis.factor_engine - INFO - Added 10 turnover factors
+2026-01-01 15:26:51,091 - analysis.factor_engine - INFO - Added 7 volatility factors
+2026-01-01 15:26:51,172 - analysis.factor_engine - INFO - Added 9 price_position factors
+2026-01-01 15:26:51,866 - analysis.factor_engine - INFO - Added 6 momentum factors
+2026-01-01 15:26:54,068 - analysis.factor_engine - INFO - Added 5 ranking factors
+2026-01-01 15:26:56,113 - analysis.factor_engine - INFO - Added 4 hybrid factors
+2026-01-01 15:26:56,133 - analysis.factor_engine - INFO - Generated 50 factors (excluding sid, name, date, close, is_limit_up)
+2026-01-01 15:26:56,133 - __main__ - INFO - Computed 55 factors
+2026-01-01 15:26:56,145 - __main__ - INFO - Step 3: Generating signals...
+2026-01-01 15:26:56,145 - __main__ - INFO - Initializing signal generator...
+2026-01-01 15:26:58,208 - strategy.signal_generator - INFO - SignalGenerator initialized with 1531490 records
+2026-01-01 15:26:58,208 - strategy.signal_generator - INFO - Generating percentile ranking signal with factors: ['volume_vol_ratio_1d', 'volume_vol_ratio_5d', 'volume_vol_change_pct_1d', 'turnover_turnover_ratio_5d', 'turnover_turnover_ratio_1d']
+2026-01-01 15:26:58,208 - strategy.signal_generator - INFO - Weights: {'volume_vol_ratio_1d': 0.2, 'volume_vol_ratio_5d': 0.2, 'volume_vol_change_pct_1d': 0.2, 'turnover_turnover_ratio_5d': 0.2, 'turnover_turnover_ratio_1d': 0.2}
+2026-01-01 15:26:58,208 - strategy.signal_generator - INFO - Threshold: 80 percentile
+2026-01-01 15:26:59,271 - strategy.signal_generator - INFO - Signal generation complete. Stats: {'total_records': 1531490, 'base_signals': 803, 'final_signals': 199, 'avg_signals_per_day': 0.2756232686980609, 'high_score_signals': 277126, 'avg_combined_score': 50.231160666964364, 'median_combined_score': 49.76960560377646}
+2026-01-01 15:26:59,273 - __main__ - INFO - Signal statistics: {'total_records': 1531490, 'base_signals': 803, 'final_signals': 199, 'avg_signals_per_day': 0.2756232686980609, 'high_score_signals': 277126, 'avg_combined_score': 50.231160666964364, 'median_combined_score': 49.76960560377646}
+2026-01-01 15:26:59,453 - __main__ - INFO - Generated 1913 signals for 2025-12-30
+2026-01-01 15:26:59,519 - __main__ - INFO - Step 4: Validating liquidity...
+2026-01-01 15:26:59,520 - __main__ - INFO - Liquidity validation: 2/2 passed
+2026-01-01 15:26:59,520 - __main__ - INFO - Step 5: Computing statistics...
+2026-01-01 15:26:59,520 - __main__ - INFO - Step 6: Saving results...
+2026-01-01 15:26:59,587 - __main__ - INFO - ✓ Saved signals to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_signals.csv
+2026-01-01 15:26:59,587 - __main__ - INFO - ✓ Saved stats to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_stats.json
+2026-01-01 15:26:59,587 - __main__ - ERROR - ❌ Pipeline failed: 'name'
+Traceback (most recent call last):
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/site-packages/pandas/core/indexes/base.py", line 3805, in get_loc
+    return self._engine.get_loc(casted_key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "index.pyx", line 167, in pandas._libs.index.IndexEngine.get_loc
+  File "index.pyx", line 196, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7081, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7089, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'name'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/pipeline/daily_signal_generator.py", line 106, in run
+    result = self._save_results(signals_df, validation_report, stats)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/pipeline/daily_signal_generator.py", line 283, in _save_results
+    'name': row['name'],
+            ~~~^^^^^^^^
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/site-packages/pandas/core/series.py", line 1121, in __getitem__
+    return self._get_value(key)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/site-packages/pandas/core/series.py", line 1237, in _get_value
+    loc = self.index.get_loc(label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/site-packages/pandas/core/indexes/base.py", line 3812, in get_loc
+    raise KeyError(key) from err
+KeyError: 'name'
+2026-01-01 15:27:13,748 - __main__ - INFO - Pipeline initialized for 2025-12-31
+2026-01-01 15:27:13,748 - __main__ - INFO - Previous trading date: 2025-12-30
+2026-01-01 15:27:13,748 - __main__ - INFO - ===========================================================================
+2026-01-01 15:27:13,748 - __main__ - INFO - Starting daily signal generation for 2025-12-31
+2026-01-01 15:27:13,748 - __main__ - INFO - ===========================================================================
+2026-01-01 15:27:13,749 - __main__ - INFO - Step 1: Loading data...
+2026-01-01 15:27:13,749 - __main__ - INFO - Loading data from /Users/sony/ml_stock/dilsy_short/overnight/data...
+2026-01-01 15:27:13,749 - utils.data_loader - INFO - Loading parquet files from /Users/sony/ml_stock/dilsy_short/overnight/data/raw/daily_quotes_parquet
+2026-01-01 15:27:14,753 - utils.data_loader - INFO - Loaded 1531490 records from 723 files
+2026-01-01 15:27:14,755 - utils.data_loader - INFO - Date range: 2023-01-04 to 2025-12-30
+2026-01-01 15:27:14,782 - utils.data_loader - INFO - Unique stocks: 2294
+2026-01-01 15:27:14,879 - utils.data_loader - INFO - Data quality report: {'null_values': {'open': 168}, 'extreme_moves': '670 records with >20% intraday move', 'limit_up_count': 6407, 'limit_down_count': 2277}
+2026-01-01 15:27:14,986 - utils.data_loader - INFO - Prepared backtest data with shape (1531490, 13)
+2026-01-01 15:27:14,988 - utils.data_loader - INFO - Turnover range: 0.00M - 130.12M
+2026-01-01 15:27:15,198 - __main__ - INFO - Loaded 1913 records for 2025-12-30
+2026-01-01 15:27:15,198 - __main__ - INFO - Unique stocks: 1913
+2026-01-01 15:27:15,198 - __main__ - INFO - Step 2: Computing factors...
+2026-01-01 15:27:15,198 - __main__ - INFO - Initializing factor engine...
+2026-01-01 15:27:15,371 - analysis.factor_engine - INFO - FactorEngine initialized with 1531490 records
+2026-01-01 15:27:15,371 - analysis.factor_engine - INFO - Generating all candidate factors...
+2026-01-01 15:27:17,164 - analysis.factor_engine - INFO - Added 9 volume factors
+2026-01-01 15:27:17,810 - analysis.factor_engine - INFO - Added 10 turnover factors
+2026-01-01 15:27:18,247 - analysis.factor_engine - INFO - Added 7 volatility factors
+2026-01-01 15:27:18,326 - analysis.factor_engine - INFO - Added 9 price_position factors
+2026-01-01 15:27:19,063 - analysis.factor_engine - INFO - Added 6 momentum factors
+2026-01-01 15:27:21,053 - analysis.factor_engine - INFO - Added 5 ranking factors
+2026-01-01 15:27:23,227 - analysis.factor_engine - INFO - Added 4 hybrid factors
+2026-01-01 15:27:23,247 - analysis.factor_engine - INFO - Generated 50 factors (excluding sid, name, date, close, is_limit_up)
+2026-01-01 15:27:23,247 - __main__ - INFO - Computed 55 factors
+2026-01-01 15:27:23,259 - __main__ - INFO - Step 3: Generating signals...
+2026-01-01 15:27:23,259 - __main__ - INFO - Initializing signal generator...
+2026-01-01 15:27:25,523 - strategy.signal_generator - INFO - SignalGenerator initialized with 1531490 records
+2026-01-01 15:27:25,525 - strategy.signal_generator - INFO - Generating percentile ranking signal with factors: ['volume_vol_ratio_1d', 'volume_vol_ratio_5d', 'volume_vol_change_pct_1d', 'turnover_turnover_ratio_5d', 'turnover_turnover_ratio_1d']
+2026-01-01 15:27:25,525 - strategy.signal_generator - INFO - Weights: {'volume_vol_ratio_1d': 0.2, 'volume_vol_ratio_5d': 0.2, 'volume_vol_change_pct_1d': 0.2, 'turnover_turnover_ratio_5d': 0.2, 'turnover_turnover_ratio_1d': 0.2}
+2026-01-01 15:27:25,525 - strategy.signal_generator - INFO - Threshold: 80 percentile
+2026-01-01 15:27:26,780 - strategy.signal_generator - INFO - Signal generation complete. Stats: {'total_records': 1531490, 'base_signals': 803, 'final_signals': 199, 'avg_signals_per_day': 0.2756232686980609, 'high_score_signals': 277126, 'avg_combined_score': 50.231160666964364, 'median_combined_score': 49.76960560377646}
+2026-01-01 15:27:26,780 - __main__ - INFO - Signal statistics: {'total_records': 1531490, 'base_signals': 803, 'final_signals': 199, 'avg_signals_per_day': 0.2756232686980609, 'high_score_signals': 277126, 'avg_combined_score': 50.231160666964364, 'median_combined_score': 49.76960560377646}
+2026-01-01 15:27:26,948 - __main__ - INFO - Generated 1913 signals for 2025-12-30
+2026-01-01 15:27:27,006 - __main__ - INFO - Step 4: Validating liquidity...
+2026-01-01 15:27:27,006 - __main__ - INFO - Liquidity validation: 2/2 passed
+2026-01-01 15:27:27,007 - __main__ - INFO - Step 5: Computing statistics...
+2026-01-01 15:27:27,007 - __main__ - INFO - Step 6: Saving results...
+2026-01-01 15:27:27,072 - __main__ - INFO - ✓ Saved signals to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_signals.csv
+2026-01-01 15:27:27,073 - __main__ - INFO - ✓ Saved stats to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_stats.json
+2026-01-01 15:27:27,073 - __main__ - ERROR - ❌ Pipeline failed: 'close'
+Traceback (most recent call last):
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/site-packages/pandas/core/indexes/base.py", line 3805, in get_loc
+    return self._engine.get_loc(casted_key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "index.pyx", line 167, in pandas._libs.index.IndexEngine.get_loc
+  File "index.pyx", line 196, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7081, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7089, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'close'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/pipeline/daily_signal_generator.py", line 106, in run
+    result = self._save_results(signals_df, validation_report, stats)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sony/ml_stock/dilsy_short/overnight/src/pipeline/daily_signal_generator.py", line 284, in _save_results
+    'price': float(row['close']),
+                   ~~~^^^^^^^^^
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/site-packages/pandas/core/series.py", line 1121, in __getitem__
+    return self._get_value(key)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/site-packages/pandas/core/series.py", line 1237, in _get_value
+    loc = self.index.get_loc(label)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sony/.pyenv/versions/3.11.5/lib/python3.11/site-packages/pandas/core/indexes/base.py", line 3812, in get_loc
+    raise KeyError(key) from err
+KeyError: 'close'
+2026-01-01 15:28:44,480 - __main__ - INFO - Pipeline initialized for 2025-12-31
+2026-01-01 15:28:44,480 - __main__ - INFO - Previous trading date: 2025-12-30
+2026-01-01 15:28:44,480 - __main__ - INFO - ===========================================================================
+2026-01-01 15:28:44,480 - __main__ - INFO - Starting daily signal generation for 2025-12-31
+2026-01-01 15:28:44,480 - __main__ - INFO - ===========================================================================
+2026-01-01 15:28:44,480 - __main__ - INFO - Step 1: Loading data...
+2026-01-01 15:28:44,480 - __main__ - INFO - Loading data from /Users/sony/ml_stock/dilsy_short/overnight/data...
+2026-01-01 15:28:44,480 - utils.data_loader - INFO - Loading parquet files from /Users/sony/ml_stock/dilsy_short/overnight/data/raw/daily_quotes_parquet
+2026-01-01 15:28:45,376 - utils.data_loader - INFO - Loaded 1531490 records from 723 files
+2026-01-01 15:28:45,377 - utils.data_loader - INFO - Date range: 2023-01-04 to 2025-12-30
+2026-01-01 15:28:45,400 - utils.data_loader - INFO - Unique stocks: 2294
+2026-01-01 15:28:45,486 - utils.data_loader - INFO - Data quality report: {'null_values': {'open': 168}, 'extreme_moves': '670 records with >20% intraday move', 'limit_up_count': 6407, 'limit_down_count': 2277}
+2026-01-01 15:28:45,577 - utils.data_loader - INFO - Prepared backtest data with shape (1531490, 13)
+2026-01-01 15:28:45,579 - utils.data_loader - INFO - Turnover range: 0.00M - 130.12M
+2026-01-01 15:28:45,748 - __main__ - INFO - Loaded 1913 records for 2025-12-30
+2026-01-01 15:28:45,748 - __main__ - INFO - Unique stocks: 1913
+2026-01-01 15:28:45,748 - __main__ - INFO - Step 2: Computing factors...
+2026-01-01 15:28:45,748 - __main__ - INFO - Initializing factor engine...
+2026-01-01 15:28:45,894 - analysis.factor_engine - INFO - FactorEngine initialized with 1531490 records
+2026-01-01 15:28:45,894 - analysis.factor_engine - INFO - Generating all candidate factors...
+2026-01-01 15:28:47,647 - analysis.factor_engine - INFO - Added 9 volume factors
+2026-01-01 15:28:48,368 - analysis.factor_engine - INFO - Added 10 turnover factors
+2026-01-01 15:28:48,810 - analysis.factor_engine - INFO - Added 7 volatility factors
+2026-01-01 15:28:48,888 - analysis.factor_engine - INFO - Added 9 price_position factors
+2026-01-01 15:28:49,576 - analysis.factor_engine - INFO - Added 6 momentum factors
+2026-01-01 15:28:51,484 - analysis.factor_engine - INFO - Added 5 ranking factors
+2026-01-01 15:28:53,691 - analysis.factor_engine - INFO - Added 4 hybrid factors
+2026-01-01 15:28:53,712 - analysis.factor_engine - INFO - Generated 50 factors (excluding sid, name, date, close, is_limit_up)
+2026-01-01 15:28:53,712 - __main__ - INFO - Computed 55 factors
+2026-01-01 15:28:53,724 - __main__ - INFO - Step 3: Generating signals...
+2026-01-01 15:28:53,724 - __main__ - INFO - Initializing signal generator...
+2026-01-01 15:28:55,635 - strategy.signal_generator - INFO - SignalGenerator initialized with 1531490 records
+2026-01-01 15:28:55,635 - strategy.signal_generator - INFO - Generating percentile ranking signal with factors: ['volume_vol_ratio_1d', 'volume_vol_ratio_5d', 'volume_vol_change_pct_1d', 'turnover_turnover_ratio_5d', 'turnover_turnover_ratio_1d']
+2026-01-01 15:28:55,635 - strategy.signal_generator - INFO - Weights: {'volume_vol_ratio_1d': 0.2, 'volume_vol_ratio_5d': 0.2, 'volume_vol_change_pct_1d': 0.2, 'turnover_turnover_ratio_5d': 0.2, 'turnover_turnover_ratio_1d': 0.2}
+2026-01-01 15:28:55,635 - strategy.signal_generator - INFO - Threshold: 80 percentile
+2026-01-01 15:28:56,911 - strategy.signal_generator - INFO - Signal generation complete. Stats: {'total_records': 1531490, 'base_signals': 803, 'final_signals': 199, 'avg_signals_per_day': 0.2756232686980609, 'high_score_signals': 277126, 'avg_combined_score': 50.231160666964364, 'median_combined_score': 49.76960560377646}
+2026-01-01 15:28:56,911 - __main__ - INFO - Signal statistics: {'total_records': 1531490, 'base_signals': 803, 'final_signals': 199, 'avg_signals_per_day': 0.2756232686980609, 'high_score_signals': 277126, 'avg_combined_score': 50.231160666964364, 'median_combined_score': 49.76960560377646}
+2026-01-01 15:28:57,289 - __main__ - INFO - Generated 1913 signals for 2025-12-30
+2026-01-01 15:28:57,413 - __main__ - INFO - Step 4: Validating liquidity...
+2026-01-01 15:28:57,414 - __main__ - INFO - Liquidity validation: 2/2 passed
+2026-01-01 15:28:57,414 - __main__ - INFO - Step 5: Computing statistics...
+2026-01-01 15:28:57,414 - __main__ - INFO - Step 6: Saving results...
+2026-01-01 15:28:57,484 - __main__ - INFO - ✓ Saved signals to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_signals.csv
+2026-01-01 15:28:57,484 - __main__ - INFO - ✓ Saved stats to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_stats.json
+2026-01-01 15:28:57,485 - __main__ - INFO - ✓ Saved execution signals to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_execution.json
+2026-01-01 15:28:57,485 - __main__ - INFO - Step 7: Generating report...
+2026-01-01 15:28:57,485 - __main__ - INFO - ✓ Generated report: /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20251230_report.txt
+2026-01-01 15:28:57,485 - __main__ - INFO - ===========================================================================
+2026-01-01 15:28:57,485 - __main__ - INFO - ✅ Daily signal generation completed successfully!
+2026-01-01 15:28:57,485 - __main__ - INFO - ===========================================================================
