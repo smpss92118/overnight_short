@@ -70,19 +70,24 @@ class Backtester:
     - T日信號: 成交值 > 2000萬元
     - T+1日執行: 開盤做空，當日收盤平倉
     - 漲停處理: 若漲幅 ≥ 9.7%，延遲到下一日收盤平倉
+    - 停損機制: 可選的固定或動態停損 (e.g., -2% for short)
     """
 
-    def __init__(self, data_df: pd.DataFrame, cost_model: CostModel = None, limit_up_pct: float = 0.097):
+    def __init__(self, data_df: pd.DataFrame, cost_model: CostModel = None, limit_up_pct: float = 0.097,
+                 stop_loss_pct: float = None):
         """
         Args:
             data_df: 包含以下欄位的 DataFrame:
                     [sid, name, date, open, high, low, close, volume, turnover, is_limit_up]
             cost_model: 交易成本模型 (default: 0.2% 總成本)
             limit_up_pct: 漲停標準 (default: 9.7%)
+            stop_loss_pct: 停損百分比 (short positions, e.g. 0.02 for -2%)
+                          None = no stop-loss (default)
         """
         self.data = data_df.copy()
         self.cost_model = cost_model or create_default_cost_model()
         self.limit_up_pct = limit_up_pct
+        self.stop_loss_pct = stop_loss_pct
 
         self.trades: List[ShortTradeRecord] = []
         self.daily_returns = {}
@@ -90,6 +95,8 @@ class Backtester:
 
         logger.info(f"Backtester initialized with {len(data_df)} records")
         logger.info(f"Cost model: {self.cost_model}")
+        if stop_loss_pct:
+            logger.info(f"Stop-loss enabled: {stop_loss_pct*100:.1f}%")
 
     def run(self, turnover_threshold: float = 20.0) -> Tuple[pd.DataFrame, pd.DataFrame]:
         """
@@ -182,6 +189,7 @@ class Backtester:
     def _handle_limit_up(self, current_date: pd.Timestamp):
         """
         處理今日漲停的持倉 (延遲平倉)
+        同時檢查停損條件
 
         Args:
             current_date: 當前日期（應該是 T+1日）
@@ -202,8 +210,28 @@ class Backtester:
 
             current_row = current_row.iloc[0]
 
+            # 先檢查停損條件
+            if self.stop_loss_pct and self._check_stop_loss(trade, current_row):
+                # 停損觸發，用高點平倉 (short position)
+                trade.close(current_date, current_row['high'], self.cost_model)
+                trade.exit_reason = "stop_loss"
+                self.trades.append(trade)
+
+                # 計算當日報酬
+                daily_pnl = trade.net_return
+                if current_date not in self.daily_returns:
+                    self.daily_returns[current_date] = 0
+                self.daily_returns[current_date] += daily_pnl
+
+                logger.info(
+                    f"{current_date.date()} {sid} 停損觸發 (high: {current_row['high']:.2f}), "
+                    f"報酬: {trade.net_return*100:.4f}%"
+                )
+
+                # 移出活躍持倉
+                del self.active_positions[current_date][sid]
             # 檢查是否漲停
-            if current_row['is_limit_up']:
+            elif current_row['is_limit_up']:
                 trade.limit_up_delays += 1
                 logger.info(
                     f"{current_date.date()} {sid} 漲停 ({current_row['pct_change']*100:.2f}%), "
@@ -225,9 +253,28 @@ class Backtester:
                 # 移出活躍持倉
                 del self.active_positions[current_date][sid]
 
+    def _check_stop_loss(self, trade: ShortTradeRecord, current_row: pd.Series) -> bool:
+        """
+        檢查是否觸發停損
+
+        For short positions:
+        - 停損觸發當 high > entry_price * (1 + stop_loss_pct)
+        - 此時 gross_return < -stop_loss_pct
+
+        Args:
+            trade: 持倉記錄
+            current_row: 當日股票數據
+
+        Returns:
+            True if stop-loss triggered, False otherwise
+        """
+        stop_loss_level = trade.entry_price * (1 + self.stop_loss_pct)
+        return current_row['high'] >= stop_loss_level
+
     def _close_delayed_positions(self, current_date: pd.Timestamp):
         """
         平倉延遲的持倉 (之前漲停，現在可以平倉)
+        同時檢查停損條件
 
         Args:
             current_date: 當前日期
@@ -250,30 +297,51 @@ class Backtester:
 
                 current_row = current_row.iloc[0]
 
+                # 先檢查停損條件
+                if self.stop_loss_pct and self._check_stop_loss(trade, current_row):
+                    # 停損觸發
+                    trade.close(current_date, current_row['high'], self.cost_model)
+                    trade.exit_reason = f"stop_loss (delayed, waited {trade.limit_up_delays} days)"
+                    self.trades.append(trade)
+
+                    # 計算當日報酬
+                    daily_pnl = trade.net_return
+                    if current_date not in self.daily_returns:
+                        self.daily_returns[current_date] = 0
+                    self.daily_returns[current_date] += daily_pnl
+
+                    logger.info(
+                        f"{current_date.date()} {sid} 延遲停損觸發 (high: {current_row['high']:.2f}), "
+                        f"報酬: {trade.net_return*100:.4f}%"
+                    )
+
+                    # 移出活躍持倉
+                    del sids[sid]
                 # 今日是否漲停
-                if current_row['is_limit_up']:
+                elif current_row['is_limit_up']:
                     trade.limit_up_delays += 1
                     logger.debug(f"{current_date.date()} {sid} 仍漲停，繼續延遲")
                     continue
 
-                # 可以平倉
-                trade.close(current_date, current_row['close'], self.cost_model)
-                trade.exit_reason = f"delayed_close (waited {trade.limit_up_delays} days)"
-                self.trades.append(trade)
+                else:
+                    # 可以平倉
+                    trade.close(current_date, current_row['close'], self.cost_model)
+                    trade.exit_reason = f"delayed_close (waited {trade.limit_up_delays} days)"
+                    self.trades.append(trade)
 
-                # 計算當日報酬
-                daily_pnl = trade.net_return
-                if current_date not in self.daily_returns:
-                    self.daily_returns[current_date] = 0
-                self.daily_returns[current_date] += daily_pnl
+                    # 計算當日報酬
+                    daily_pnl = trade.net_return
+                    if current_date not in self.daily_returns:
+                        self.daily_returns[current_date] = 0
+                    self.daily_returns[current_date] += daily_pnl
 
-                logger.info(
-                    f"{current_date.date()} {sid} 平倉 (延遲 {trade.limit_up_delays} 天), "
-                    f"報酬: {trade.net_return*100:.4f}%"
-                )
+                    logger.info(
+                        f"{current_date.date()} {sid} 平倉 (延遲 {trade.limit_up_delays} 天), "
+                        f"報酬: {trade.net_return*100:.4f}%"
+                    )
 
-                # 移出活躍持倉
-                del sids[sid]
+                    # 移出活躍持倉
+                    del sids[sid]
 
             # 清理空的日期
             if len(sids) == 0:

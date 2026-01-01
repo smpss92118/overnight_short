@@ -166,7 +166,16 @@ class GenericExperimentRunner:
 
         # 執行回測
         cost_model = create_default_cost_model()
-        backtester = Backtester(data_with_signals, cost_model=cost_model)
+
+        # 提取停損參數 (如果存在)
+        stop_loss_pct = None
+        if 'stop_loss_params' in self.config:
+            stop_loss_config = self.config['stop_loss_params']
+            stop_loss_pct = stop_loss_config.get('stop_loss_pct', None)
+            if stop_loss_pct:
+                logger.info(f"Stop-loss enabled: {stop_loss_pct*100:.1f}%")
+
+        backtester = Backtester(data_with_signals, cost_model=cost_model, stop_loss_pct=stop_loss_pct)
         trades_df, daily_returns_df = backtester.run_with_signals()
 
         # 計算績效指標
