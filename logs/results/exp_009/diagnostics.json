@@ -1,0 +1,82 @@
+{
+  "experiment_id": "exp_009",
+  "description": "Top 5 Factors - Walk-Forward Validation (2023 train → 2024 test)",
+  "timestamp": "2026-01-01T15:11:57.186037",
+  "signal_stats": {
+    "total_records": 1533413,
+    "base_signals": "807",
+    "final_signals": "200",
+    "avg_signals_per_day": 0.2766251728907331,
+    "high_score_signals": "277471",
+    "avg_combined_score": 50.2309016297527,
+    "median_combined_score": 49.76910045518129
+  },
+  "liquidity_report": {
+    "total_signals": 200,
+    "avg_turnover": 36.53458299925,
+    "min_turnover": 20.002815,
+    "max_turnover": 122.18525,
+    "compliance_rate": 100.0,
+    "below_alert_count": 75,
+    "below_alert_pct": 37.5
+  },
+  "config": {
+    "experiment_id": "exp_009",
+    "phase": 4,
+    "description": "Top 5 Factors - Walk-Forward Validation (2023 train → 2024 test)",
+    "hypothesis": "Walk-forward 測試驗證泛化能力\n\n基準 (Exp_001 完整期間):\n- 訓練: 2023-2024\n- 測試: 2025\n- 結果: Sharpe 3.02, 年化 101%\n\nExp_009 (Walk-forward):\n- 訓練: 2023\n- 測試: 2024\n- 預期: Sharpe > 2.5 (vs 3.02 of exp_001)\n- 允許: 15% 的降速 (泛化成本)\n\n重要問題:\n1. 2024 年的表現如何? (exp_001 在 2024 +21.01%)\n2. 樣本外 Sharpe 是否仍 > 2.5?\n3. Max drawdown 是否可控 (< -25%)?\n4. 是否存在過度擬合?\n",
+    "top_factors": [
+      "volume_vol_ratio_1d",
+      "volume_vol_ratio_5d",
+      "volume_vol_change_pct_1d",
+      "turnover_turnover_ratio_5d",
+      "turnover_turnover_ratio_1d"
+    ],
+    "signal_strategy": {
+      "type": "percentile_ranking",
+      "description": "與 exp_001 完全相同的訊號產生\n5 個因子均等加權 (各 20%)\n閾值: 綜合分數 >= 80 百分位\n位置限制: 每日 20 檔\n",
+      "factor_weights": {
+        "volume_vol_ratio_1d": 0.2,
+        "volume_vol_ratio_5d": 0.2,
+        "volume_vol_change_pct_1d": 0.2,
+        "turnover_turnover_ratio_5d": 0.2,
+        "turnover_turnover_ratio_1d": 0.2
+      },
+      "combined_score_threshold": 80,
+      "max_positions_per_day": 20
+    },
+    "turnover_threshold": 20,
+    "backtest_params": {
+      "train_start": "2023-01-01",
+      "train_end": "2023-12-31",
+      "test_start": "2024-01-01",
+      "test_end": "2024-12-31",
+      "transaction_cost_pct": 0.002
+    },
+    "success_criteria": {
+      "target_improvement": [
+        "Sharpe >= 2.5 (83% of full-period exp_001)",
+        "年化報酬 >= 15% (on 2024 out-of-sample)",
+        "勝率 >= 50% (略低於 54.77% 可接受)",
+        "Max drawdown < -25% (測試期)"
+      ],
+      "acceptable_range": [
+        "Sharpe >= 2.2 (73% of full-period)",
+        "年化報酬 >= 10%",
+        "Max drawdown < -30%"
+      ],
+      "failure_criteria": [
+        "Sharpe < 2.0 (過度擬合跡象)",
+        "年化報酬 < 5%",
+        "勝率 < 45%",
+        "Max drawdown > -35% (風險過大)"
+      ]
+    },
+    "liquidity_monitoring": {
+      "min_turnover": 20,
+      "target_avg_turnover": 30,
+      "alert_threshold": 25
+    },
+    "notes": "Exp_009 的目標: 樣本外驗證\n\nWalk-forward 設置:\n- 訓練期 (in-sample): 2023 全年\n- 測試期 (out-of-sample): 2024 全年\n- 理由: 2023 完整訓練一年, 2024 完整測試一年\n\n預期結果:\n1. 泛化損失 ~15%\n   - Exp_001 (完整): Sharpe 3.02\n   - Exp_009 (樣本外): Sharpe 2.5-2.8 (預期)\n   - 差異來自: 樣本變異、過度擬合、市場變化\n\n2. 2024 年表現驗證\n   - Exp_001 2024 年: +21.01% (已知)\n   - Exp_009 2024 年: 應近似 +21.01% (驗證)\n   - 如果接近 → 沒有過度擬合\n   - 如果大幅下降 → 可能過度擬合\n\n3. 風險特性\n   - 2023 數據少 (只有訓練樣本)\n   - 2024 測試期風險可能更高\n   - Max DD 預計 -20% 到 -30%\n\n成功標準解釋:\n- Sharpe >= 2.5: 證明泛化能力\n- 年化 >= 15%: 驗證 2024 實際表現\n- Max DD < -25%: 風險在可控範圍\n\n失敗警告:\n- 如果 Sharpe < 2.0: 表示過度擬合\n- 如果年化 < 5%: 表示不穩定\n- 如果 DD > -35%: 表示風險管理有問題\n\n下一步:\n如果 Exp_009 成功:\n→ 進行 Exp_010-012 (參數敏感度分析)\n→ 部署準備清單\n→ 紙上交易驗證\n\n如果 Exp_009 失敗:\n→ 調查失敗原因 (過度擬合? 市場變化? 信號質量?)\n→ 考慮使用更長的訓練期 (2023-2024)\n→ 或重新檢視因子選擇\n"
+  }
+}
