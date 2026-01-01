@@ -129,7 +129,7 @@ def run_single_backtest(config_path: str, config_name: str) -> Dict:
 
         # 5. 運行回測
         logger.info("⚙️ 執行回測...")
-        cost_model = create_default_cost_model(transaction_cost_pct=config['backtest_params']['transaction_cost_pct'])
+        cost_model = create_default_cost_model()  # 預設 0.2% 總成本
 
         backtester = SimpleCapitalBacktester(
             backtest_data,
