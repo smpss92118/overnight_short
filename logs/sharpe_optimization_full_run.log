@@ -1,0 +1,394 @@
+INFO:__main__:
+====================================================================================================
+INFO:__main__:開始執行Sharpe優化實驗 (Exp D-I)
+INFO:__main__:====================================================================================================
+
+INFO:__main__:
+【D】 流動性優先
+INFO:__main__:====================================================================================================
+INFO:__main__:執行優化方案: D-流動性優先
+INFO:__main__:====================================================================================================
+INFO:__main__:📥 加載數據...
+INFO:src.utils.data_loader:Loading parquet files from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet
+INFO:src.utils.data_loader:Loaded 999550 records from 724 files
+INFO:src.utils.data_loader:Date range: 2023-01-03 to 2024-12-31
+INFO:src.utils.data_loader:Unique stocks: 2221
+INFO:src.utils.data_loader:Data quality report: {'null_values': {'open': 104}, 'extreme_moves': '270 records with >20% intraday move', 'limit_up_count': 3806, 'limit_down_count': 1273}
+INFO:src.utils.data_loader:Prepared backtest data with shape (999550, 13)
+INFO:src.utils.data_loader:Turnover range: 0.00M - 130.12M
+INFO:__main__:✓ 加載 999,550 條記錄, 2221 支股票
+INFO:__main__:🧮 計算因子...
+INFO:src.analysis.factor_engine:FactorEngine initialized with 999550 records
+INFO:src.analysis.factor_engine:Generating all candidate factors...
+INFO:src.analysis.factor_engine:Added 9 volume factors
+INFO:src.analysis.factor_engine:Added 10 turnover factors
+INFO:src.analysis.factor_engine:Added 7 volatility factors
+/Users/sony/ml_stock/dilsy_short/overnight/src/analysis/factor_engine.py:192: FutureWarning: The default fill_method='ffill' in SeriesGroupBy.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+INFO:src.analysis.factor_engine:Added 10 price_position factors
+INFO:src.analysis.factor_engine:Added 6 momentum factors
+INFO:src.analysis.factor_engine:Added 5 ranking factors
+INFO:src.analysis.factor_engine:Added 5 hybrid factors
+INFO:src.analysis.factor_engine:Generated 52 factors (excluding sid, name, date, close, is_limit_up)
+INFO:__main__:✓ 生成因子完成
+INFO:__main__:📊 生成信號...
+INFO:src.strategy.signal_generator:SignalGenerator initialized with 999550 records
+INFO:src.strategy.signal_generator:Generating aggressive signal with 18 factors
+INFO:src.strategy.signal_generator:Price range: $50-$300, Turnover: >$13M
+INFO:src.strategy.signal_generator:Combined threshold: 65 percentile, Max positions: 30
+INFO:src.strategy.signal_generator:Aggressive signal generation complete. Total signals: 313
+INFO:__main__:✓ 生成信號: 313 個
+INFO:__main__:⚙️ 執行回測...
+INFO:src.backtest.backtester:Backtester initialized with 999550 records
+INFO:src.backtest.backtester:Cost model: CostModel(commission_entry=0.10%, commission_exit=0.10%, tax=0.00%, slippage=0.00%, total=0.20%)
+INFO:src.backtest.backtester:Running backtest with turnover threshold 13M
+INFO:src.backtest.backtester:Trading dates: 2023-01-03 to 2024-12-31
+INFO:src.backtest.backtester:Total trading days: 481
+INFO:src.backtest.backtester:2023-07-21 2382 漲停 (10.78%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-07-24 2382 平倉 (延遲 1 天), 報酬: -18.1074%
+INFO:src.backtest.backtester:2023-08-16 2382 漲停 (10.20%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-16 3231 漲停 (12.28%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-17 2382 平倉 (延遲 1 天), 報酬: -10.2917%
+INFO:src.backtest.backtester:2023-08-17 3231 平倉 (延遲 1 天), 報酬: -11.8279%
+INFO:src.backtest.backtester:2024-03-25 1503 漲停 (11.15%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-26 1503 平倉 (延遲 1 天), 報酬: -16.1375%
+INFO:src.backtest.backtester:2024-04-12 1514 漲停 (10.89%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-15 1514 平倉 (延遲 1 天), 報酬: -13.6286%
+INFO:src.backtest.backtester:2024-11-14 3706 漲停 (9.92%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-15 3706 平倉 (延遲 1 天), 報酬: -7.3637%
+INFO:src.backtest.backtester:2024-11-21 3706 漲停 (10.06%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-22 3706 平倉 (延遲 1 天), 報酬: -12.7301%
+INFO:src.backtest.backtester:Completed 927 trades
+INFO:__main__:✓ 執行交易: 927 筆
+INFO:__main__:📈 計算績效指標...
+INFO:__main__:✓ 結果已保存到 /Users/sony/ml_stock/dilsy_short/overnight/logs/results/exp_optimization_comparison/exp_opt_d_liquidity_priority
+INFO:__main__:
+【E】 百分位優先
+INFO:__main__:====================================================================================================
+INFO:__main__:執行優化方案: E-百分位優先
+INFO:__main__:====================================================================================================
+INFO:__main__:📥 加載數據...
+INFO:src.utils.data_loader:Loading parquet files from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet
+INFO:src.utils.data_loader:Loaded 999550 records from 724 files
+INFO:src.utils.data_loader:Date range: 2023-01-03 to 2024-12-31
+INFO:src.utils.data_loader:Unique stocks: 2221
+INFO:src.utils.data_loader:Data quality report: {'null_values': {'open': 104}, 'extreme_moves': '270 records with >20% intraday move', 'limit_up_count': 3806, 'limit_down_count': 1273}
+INFO:src.utils.data_loader:Prepared backtest data with shape (999550, 13)
+INFO:src.utils.data_loader:Turnover range: 0.00M - 130.12M
+INFO:__main__:✓ 加載 999,550 條記錄, 2221 支股票
+INFO:__main__:🧮 計算因子...
+INFO:src.analysis.factor_engine:FactorEngine initialized with 999550 records
+INFO:src.analysis.factor_engine:Generating all candidate factors...
+INFO:src.analysis.factor_engine:Added 9 volume factors
+INFO:src.analysis.factor_engine:Added 10 turnover factors
+INFO:src.analysis.factor_engine:Added 7 volatility factors
+/Users/sony/ml_stock/dilsy_short/overnight/src/analysis/factor_engine.py:192: FutureWarning: The default fill_method='ffill' in SeriesGroupBy.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+INFO:src.analysis.factor_engine:Added 10 price_position factors
+INFO:src.analysis.factor_engine:Added 6 momentum factors
+INFO:src.analysis.factor_engine:Added 5 ranking factors
+INFO:src.analysis.factor_engine:Added 5 hybrid factors
+INFO:src.analysis.factor_engine:Generated 52 factors (excluding sid, name, date, close, is_limit_up)
+INFO:__main__:✓ 生成因子完成
+INFO:__main__:📊 生成信號...
+INFO:src.strategy.signal_generator:SignalGenerator initialized with 999550 records
+INFO:src.strategy.signal_generator:Generating aggressive signal with 18 factors
+INFO:src.strategy.signal_generator:Price range: $50-$300, Turnover: >$10M
+INFO:src.strategy.signal_generator:Combined threshold: 70 percentile, Max positions: 30
+INFO:src.strategy.signal_generator:Aggressive signal generation complete. Total signals: 463
+INFO:__main__:✓ 生成信號: 463 個
+INFO:__main__:⚙️ 執行回測...
+INFO:src.backtest.backtester:Backtester initialized with 999550 records
+INFO:src.backtest.backtester:Cost model: CostModel(commission_entry=0.10%, commission_exit=0.10%, tax=0.00%, slippage=0.00%, total=0.20%)
+INFO:src.backtest.backtester:Running backtest with turnover threshold 10M
+INFO:src.backtest.backtester:Trading dates: 2023-01-03 to 2024-12-31
+INFO:src.backtest.backtester:Total trading days: 481
+INFO:src.backtest.backtester:2023-07-21 2382 漲停 (10.78%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-07-24 2382 平倉 (延遲 1 天), 報酬: -18.1074%
+INFO:src.backtest.backtester:2023-08-16 2382 漲停 (10.20%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-16 3231 漲停 (12.28%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-17 2382 平倉 (延遲 1 天), 報酬: -10.2917%
+INFO:src.backtest.backtester:2023-08-17 3231 平倉 (延遲 1 天), 報酬: -11.8279%
+INFO:src.backtest.backtester:2024-03-15 3017 漲停 (10.93%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-18 3017 平倉 (延遲 1 天), 報酬: -13.5226%
+INFO:src.backtest.backtester:2024-03-18 1503 漲停 (9.73%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-19 1503 平倉 (延遲 1 天), 報酬: -14.2167%
+INFO:src.backtest.backtester:2024-03-25 1503 漲停 (11.15%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-26 1503 平倉 (延遲 1 天), 報酬: -16.1375%
+INFO:src.backtest.backtester:2024-04-11 2363 漲停 (10.38%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-12 2363 平倉 (延遲 1 天), 報酬: -13.8808%
+INFO:src.backtest.backtester:2024-04-12 1514 漲停 (10.89%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-15 1514 平倉 (延遲 1 天), 報酬: -13.6286%
+INFO:src.backtest.backtester:2024-08-27 5443 漲停 (9.70%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-08-28 5443 平倉 (延遲 1 天), 報酬: -11.7512%
+INFO:src.backtest.backtester:2024-11-14 3706 漲停 (9.92%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-15 3706 平倉 (延遲 1 天), 報酬: -7.3637%
+INFO:src.backtest.backtester:2024-11-21 3706 漲停 (10.06%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-22 3706 平倉 (延遲 1 天), 報酬: -12.7301%
+INFO:src.backtest.backtester:Completed 1573 trades
+INFO:__main__:✓ 執行交易: 1573 筆
+INFO:__main__:📈 計算績效指標...
+INFO:__main__:✓ 結果已保存到 /Users/sony/ml_stock/dilsy_short/overnight/logs/results/exp_optimization_comparison/exp_opt_e_percentile_priority
+INFO:__main__:
+【F】 因子精簡
+INFO:__main__:====================================================================================================
+INFO:__main__:執行優化方案: F-因子精簡
+INFO:__main__:====================================================================================================
+INFO:__main__:📥 加載數據...
+INFO:src.utils.data_loader:Loading parquet files from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet
+INFO:src.utils.data_loader:Loaded 999550 records from 724 files
+INFO:src.utils.data_loader:Date range: 2023-01-03 to 2024-12-31
+INFO:src.utils.data_loader:Unique stocks: 2221
+INFO:src.utils.data_loader:Data quality report: {'null_values': {'open': 104}, 'extreme_moves': '270 records with >20% intraday move', 'limit_up_count': 3806, 'limit_down_count': 1273}
+INFO:src.utils.data_loader:Prepared backtest data with shape (999550, 13)
+INFO:src.utils.data_loader:Turnover range: 0.00M - 130.12M
+INFO:__main__:✓ 加載 999,550 條記錄, 2221 支股票
+INFO:__main__:🧮 計算因子...
+INFO:src.analysis.factor_engine:FactorEngine initialized with 999550 records
+INFO:src.analysis.factor_engine:Generating all candidate factors...
+INFO:src.analysis.factor_engine:Added 9 volume factors
+INFO:src.analysis.factor_engine:Added 10 turnover factors
+INFO:src.analysis.factor_engine:Added 7 volatility factors
+/Users/sony/ml_stock/dilsy_short/overnight/src/analysis/factor_engine.py:192: FutureWarning: The default fill_method='ffill' in SeriesGroupBy.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+INFO:src.analysis.factor_engine:Added 10 price_position factors
+INFO:src.analysis.factor_engine:Added 6 momentum factors
+INFO:src.analysis.factor_engine:Added 5 ranking factors
+INFO:src.analysis.factor_engine:Added 5 hybrid factors
+INFO:src.analysis.factor_engine:Generated 52 factors (excluding sid, name, date, close, is_limit_up)
+INFO:__main__:✓ 生成因子完成
+INFO:__main__:📊 生成信號...
+INFO:src.strategy.signal_generator:SignalGenerator initialized with 999550 records
+INFO:src.strategy.signal_generator:Generating aggressive signal with 10 factors
+INFO:src.strategy.signal_generator:Price range: $50-$300, Turnover: >$10M
+INFO:src.strategy.signal_generator:Combined threshold: 65 percentile, Max positions: 30
+INFO:src.strategy.signal_generator:Aggressive signal generation complete. Total signals: 364
+INFO:__main__:✓ 生成信號: 364 個
+INFO:__main__:⚙️ 執行回測...
+INFO:src.backtest.backtester:Backtester initialized with 999550 records
+INFO:src.backtest.backtester:Cost model: CostModel(commission_entry=0.10%, commission_exit=0.10%, tax=0.00%, slippage=0.00%, total=0.20%)
+INFO:src.backtest.backtester:Running backtest with turnover threshold 10M
+INFO:src.backtest.backtester:Trading dates: 2023-01-03 to 2024-12-31
+INFO:src.backtest.backtester:Total trading days: 481
+INFO:src.backtest.backtester:2023-07-21 2382 漲停 (10.78%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-07-24 2382 平倉 (延遲 1 天), 報酬: -18.1074%
+INFO:src.backtest.backtester:2023-08-16 2382 漲停 (10.20%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-16 3231 漲停 (12.28%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-17 2382 平倉 (延遲 1 天), 報酬: -10.2917%
+INFO:src.backtest.backtester:2023-08-17 3231 平倉 (延遲 1 天), 報酬: -11.8279%
+INFO:src.backtest.backtester:2024-03-15 3017 漲停 (10.93%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-18 3017 平倉 (延遲 1 天), 報酬: -13.5226%
+INFO:src.backtest.backtester:2024-03-18 1503 漲停 (9.73%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-19 1503 平倉 (延遲 1 天), 報酬: -14.2167%
+INFO:src.backtest.backtester:2024-03-25 1503 漲停 (11.15%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-26 1503 平倉 (延遲 1 天), 報酬: -16.1375%
+INFO:src.backtest.backtester:2024-04-11 2363 漲停 (10.38%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-12 2363 平倉 (延遲 1 天), 報酬: -13.8808%
+INFO:src.backtest.backtester:2024-04-12 1514 漲停 (10.89%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-15 1514 平倉 (延遲 1 天), 報酬: -13.6286%
+INFO:src.backtest.backtester:2024-08-27 5443 漲停 (9.70%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-08-28 5443 平倉 (延遲 1 天), 報酬: -11.7512%
+INFO:src.backtest.backtester:2024-11-14 3706 漲停 (9.92%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-15 3706 平倉 (延遲 1 天), 報酬: -7.3637%
+INFO:src.backtest.backtester:2024-11-21 3706 漲停 (10.06%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-22 3706 平倉 (延遲 1 天), 報酬: -12.7301%
+INFO:src.backtest.backtester:Completed 1573 trades
+INFO:__main__:✓ 執行交易: 1573 筆
+INFO:__main__:📈 計算績效指標...
+INFO:__main__:✓ 結果已保存到 /Users/sony/ml_stock/dilsy_short/overnight/logs/results/exp_optimization_comparison/exp_opt_f_factor_refinement
+INFO:__main__:
+【G】 雙向優化
+INFO:__main__:====================================================================================================
+INFO:__main__:執行優化方案: G-雙向優化
+INFO:__main__:====================================================================================================
+INFO:__main__:📥 加載數據...
+INFO:src.utils.data_loader:Loading parquet files from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet
+INFO:src.utils.data_loader:Loaded 999550 records from 724 files
+INFO:src.utils.data_loader:Date range: 2023-01-03 to 2024-12-31
+INFO:src.utils.data_loader:Unique stocks: 2221
+INFO:src.utils.data_loader:Data quality report: {'null_values': {'open': 104}, 'extreme_moves': '270 records with >20% intraday move', 'limit_up_count': 3806, 'limit_down_count': 1273}
+INFO:src.utils.data_loader:Prepared backtest data with shape (999550, 13)
+INFO:src.utils.data_loader:Turnover range: 0.00M - 130.12M
+INFO:__main__:✓ 加載 999,550 條記錄, 2221 支股票
+INFO:__main__:🧮 計算因子...
+INFO:src.analysis.factor_engine:FactorEngine initialized with 999550 records
+INFO:src.analysis.factor_engine:Generating all candidate factors...
+INFO:src.analysis.factor_engine:Added 9 volume factors
+INFO:src.analysis.factor_engine:Added 10 turnover factors
+INFO:src.analysis.factor_engine:Added 7 volatility factors
+/Users/sony/ml_stock/dilsy_short/overnight/src/analysis/factor_engine.py:192: FutureWarning: The default fill_method='ffill' in SeriesGroupBy.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+INFO:src.analysis.factor_engine:Added 10 price_position factors
+INFO:src.analysis.factor_engine:Added 6 momentum factors
+INFO:src.analysis.factor_engine:Added 5 ranking factors
+INFO:src.analysis.factor_engine:Added 5 hybrid factors
+INFO:src.analysis.factor_engine:Generated 52 factors (excluding sid, name, date, close, is_limit_up)
+INFO:__main__:✓ 生成因子完成
+INFO:__main__:📊 生成信號...
+INFO:src.strategy.signal_generator:SignalGenerator initialized with 999550 records
+INFO:src.strategy.signal_generator:Generating aggressive signal with 18 factors
+INFO:src.strategy.signal_generator:Price range: $50-$300, Turnover: >$12M
+INFO:src.strategy.signal_generator:Combined threshold: 68 percentile, Max positions: 30
+INFO:src.strategy.signal_generator:Aggressive signal generation complete. Total signals: 338
+INFO:__main__:✓ 生成信號: 338 個
+INFO:__main__:⚙️ 執行回測...
+INFO:src.backtest.backtester:Backtester initialized with 999550 records
+INFO:src.backtest.backtester:Cost model: CostModel(commission_entry=0.10%, commission_exit=0.10%, tax=0.00%, slippage=0.00%, total=0.20%)
+INFO:src.backtest.backtester:Running backtest with turnover threshold 12M
+INFO:src.backtest.backtester:Trading dates: 2023-01-03 to 2024-12-31
+INFO:src.backtest.backtester:Total trading days: 481
+INFO:src.backtest.backtester:2023-07-21 2382 漲停 (10.78%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-07-24 2382 平倉 (延遲 1 天), 報酬: -18.1074%
+INFO:src.backtest.backtester:2023-08-16 2382 漲停 (10.20%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-16 3231 漲停 (12.28%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-17 2382 平倉 (延遲 1 天), 報酬: -10.2917%
+INFO:src.backtest.backtester:2023-08-17 3231 平倉 (延遲 1 天), 報酬: -11.8279%
+INFO:src.backtest.backtester:2024-03-15 3017 漲停 (10.93%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-18 3017 平倉 (延遲 1 天), 報酬: -13.5226%
+INFO:src.backtest.backtester:2024-03-25 1503 漲停 (11.15%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-26 1503 平倉 (延遲 1 天), 報酬: -16.1375%
+INFO:src.backtest.backtester:2024-04-12 1514 漲停 (10.89%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-15 1514 平倉 (延遲 1 天), 報酬: -13.6286%
+INFO:src.backtest.backtester:2024-08-27 5443 漲停 (9.70%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-08-28 5443 平倉 (延遲 1 天), 報酬: -11.7512%
+INFO:src.backtest.backtester:2024-11-14 3706 漲停 (9.92%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-15 3706 平倉 (延遲 1 天), 報酬: -7.3637%
+INFO:src.backtest.backtester:2024-11-21 3706 漲停 (10.06%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-22 3706 平倉 (延遲 1 天), 報酬: -12.7301%
+INFO:src.backtest.backtester:Completed 1089 trades
+INFO:__main__:✓ 執行交易: 1089 筆
+INFO:__main__:📈 計算績效指標...
+INFO:__main__:✓ 結果已保存到 /Users/sony/ml_stock/dilsy_short/overnight/logs/results/exp_optimization_comparison/exp_opt_g_dual_optimization
+INFO:__main__:
+【H】 激進衝刺
+INFO:__main__:====================================================================================================
+INFO:__main__:執行優化方案: H-激進衝刺
+INFO:__main__:====================================================================================================
+INFO:__main__:📥 加載數據...
+INFO:src.utils.data_loader:Loading parquet files from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet
+INFO:src.utils.data_loader:Loaded 999550 records from 724 files
+INFO:src.utils.data_loader:Date range: 2023-01-03 to 2024-12-31
+INFO:src.utils.data_loader:Unique stocks: 2221
+INFO:src.utils.data_loader:Data quality report: {'null_values': {'open': 104}, 'extreme_moves': '270 records with >20% intraday move', 'limit_up_count': 3806, 'limit_down_count': 1273}
+INFO:src.utils.data_loader:Prepared backtest data with shape (999550, 13)
+INFO:src.utils.data_loader:Turnover range: 0.00M - 130.12M
+INFO:__main__:✓ 加載 999,550 條記錄, 2221 支股票
+INFO:__main__:🧮 計算因子...
+INFO:src.analysis.factor_engine:FactorEngine initialized with 999550 records
+INFO:src.analysis.factor_engine:Generating all candidate factors...
+INFO:src.analysis.factor_engine:Added 9 volume factors
+INFO:src.analysis.factor_engine:Added 10 turnover factors
+INFO:src.analysis.factor_engine:Added 7 volatility factors
+/Users/sony/ml_stock/dilsy_short/overnight/src/analysis/factor_engine.py:192: FutureWarning: The default fill_method='ffill' in SeriesGroupBy.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+INFO:src.analysis.factor_engine:Added 10 price_position factors
+INFO:src.analysis.factor_engine:Added 6 momentum factors
+INFO:src.analysis.factor_engine:Added 5 ranking factors
+INFO:src.analysis.factor_engine:Added 5 hybrid factors
+INFO:src.analysis.factor_engine:Generated 52 factors (excluding sid, name, date, close, is_limit_up)
+INFO:__main__:✓ 生成因子完成
+INFO:__main__:📊 生成信號...
+INFO:src.strategy.signal_generator:SignalGenerator initialized with 999550 records
+INFO:src.strategy.signal_generator:Generating aggressive signal with 10 factors
+INFO:src.strategy.signal_generator:Price range: $50-$300, Turnover: >$13M
+INFO:src.strategy.signal_generator:Combined threshold: 72 percentile, Max positions: 25
+INFO:src.strategy.signal_generator:Aggressive signal generation complete. Total signals: 106
+INFO:__main__:✓ 生成信號: 106 個
+INFO:__main__:⚙️ 執行回測...
+INFO:src.backtest.backtester:Backtester initialized with 999550 records
+INFO:src.backtest.backtester:Cost model: CostModel(commission_entry=0.10%, commission_exit=0.10%, tax=0.00%, slippage=0.00%, total=0.20%)
+INFO:src.backtest.backtester:Running backtest with turnover threshold 13M
+INFO:src.backtest.backtester:Trading dates: 2023-01-03 to 2024-12-31
+INFO:src.backtest.backtester:Total trading days: 481
+INFO:src.backtest.backtester:2023-07-21 2382 漲停 (10.78%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-07-24 2382 平倉 (延遲 1 天), 報酬: -18.1074%
+INFO:src.backtest.backtester:2023-08-16 2382 漲停 (10.20%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-16 3231 漲停 (12.28%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-17 2382 平倉 (延遲 1 天), 報酬: -10.2917%
+INFO:src.backtest.backtester:2023-08-17 3231 平倉 (延遲 1 天), 報酬: -11.8279%
+INFO:src.backtest.backtester:2024-03-25 1503 漲停 (11.15%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-26 1503 平倉 (延遲 1 天), 報酬: -16.1375%
+INFO:src.backtest.backtester:2024-04-12 1514 漲停 (10.89%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-15 1514 平倉 (延遲 1 天), 報酬: -13.6286%
+INFO:src.backtest.backtester:2024-11-14 3706 漲停 (9.92%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-15 3706 平倉 (延遲 1 天), 報酬: -7.3637%
+INFO:src.backtest.backtester:2024-11-21 3706 漲停 (10.06%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-22 3706 平倉 (延遲 1 天), 報酬: -12.7301%
+INFO:src.backtest.backtester:Completed 927 trades
+INFO:__main__:✓ 執行交易: 927 筆
+INFO:__main__:📈 計算績效指標...
+INFO:__main__:✓ 結果已保存到 /Users/sony/ml_stock/dilsy_short/overnight/logs/results/exp_optimization_comparison/exp_opt_h_aggressive_sharpe
+INFO:__main__:
+【I】 平衡衝刺 ⭐ 推薦優先
+INFO:__main__:====================================================================================================
+INFO:__main__:執行優化方案: I-平衡衝刺 ⭐ 推薦優先
+INFO:__main__:====================================================================================================
+INFO:__main__:📥 加載數據...
+INFO:src.utils.data_loader:Loading parquet files from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet
+INFO:src.utils.data_loader:Loaded 999550 records from 724 files
+INFO:src.utils.data_loader:Date range: 2023-01-03 to 2024-12-31
+INFO:src.utils.data_loader:Unique stocks: 2221
+INFO:src.utils.data_loader:Data quality report: {'null_values': {'open': 104}, 'extreme_moves': '270 records with >20% intraday move', 'limit_up_count': 3806, 'limit_down_count': 1273}
+INFO:src.utils.data_loader:Prepared backtest data with shape (999550, 13)
+INFO:src.utils.data_loader:Turnover range: 0.00M - 130.12M
+INFO:__main__:✓ 加載 999,550 條記錄, 2221 支股票
+INFO:__main__:🧮 計算因子...
+INFO:src.analysis.factor_engine:FactorEngine initialized with 999550 records
+INFO:src.analysis.factor_engine:Generating all candidate factors...
+INFO:src.analysis.factor_engine:Added 9 volume factors
+INFO:src.analysis.factor_engine:Added 10 turnover factors
+INFO:src.analysis.factor_engine:Added 7 volatility factors
+/Users/sony/ml_stock/dilsy_short/overnight/src/analysis/factor_engine.py:192: FutureWarning: The default fill_method='ffill' in SeriesGroupBy.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+INFO:src.analysis.factor_engine:Added 10 price_position factors
+INFO:src.analysis.factor_engine:Added 6 momentum factors
+INFO:src.analysis.factor_engine:Added 5 ranking factors
+INFO:src.analysis.factor_engine:Added 5 hybrid factors
+INFO:src.analysis.factor_engine:Generated 52 factors (excluding sid, name, date, close, is_limit_up)
+INFO:__main__:✓ 生成因子完成
+INFO:__main__:📊 生成信號...
+INFO:src.strategy.signal_generator:SignalGenerator initialized with 999550 records
+INFO:src.strategy.signal_generator:Generating aggressive signal with 15 factors
+INFO:src.strategy.signal_generator:Price range: $50-$300, Turnover: >$11M
+INFO:src.strategy.signal_generator:Combined threshold: 68 percentile, Max positions: 28
+INFO:src.strategy.signal_generator:Aggressive signal generation complete. Total signals: 413
+INFO:__main__:✓ 生成信號: 413 個
+INFO:__main__:⚙️ 執行回測...
+INFO:src.backtest.backtester:Backtester initialized with 999550 records
+INFO:src.backtest.backtester:Cost model: CostModel(commission_entry=0.10%, commission_exit=0.10%, tax=0.00%, slippage=0.00%, total=0.20%)
+INFO:src.backtest.backtester:Running backtest with turnover threshold 11M
+INFO:src.backtest.backtester:Trading dates: 2023-01-03 to 2024-12-31
+INFO:src.backtest.backtester:Total trading days: 481
+INFO:src.backtest.backtester:2023-07-21 2382 漲停 (10.78%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-07-24 2382 平倉 (延遲 1 天), 報酬: -18.1074%
+INFO:src.backtest.backtester:2023-08-16 2382 漲停 (10.20%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-16 3231 漲停 (12.28%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-17 2382 平倉 (延遲 1 天), 報酬: -10.2917%
+INFO:src.backtest.backtester:2023-08-17 3231 平倉 (延遲 1 天), 報酬: -11.8279%
+INFO:src.backtest.backtester:2024-03-15 3017 漲停 (10.93%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-18 3017 平倉 (延遲 1 天), 報酬: -13.5226%
+INFO:src.backtest.backtester:2024-03-18 1503 漲停 (9.73%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-19 1503 平倉 (延遲 1 天), 報酬: -14.2167%
+INFO:src.backtest.backtester:2024-03-25 1503 漲停 (11.15%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-26 1503 平倉 (延遲 1 天), 報酬: -16.1375%
+INFO:src.backtest.backtester:2024-04-12 1514 漲停 (10.89%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-15 1514 平倉 (延遲 1 天), 報酬: -13.6286%
+INFO:src.backtest.backtester:2024-08-27 5443 漲停 (9.70%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-08-28 5443 平倉 (延遲 1 天), 報酬: -11.7512%
+INFO:src.backtest.backtester:2024-11-14 3706 漲停 (9.92%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-15 3706 平倉 (延遲 1 天), 報酬: -7.3637%
+INFO:src.backtest.backtester:2024-11-21 3706 漲停 (10.06%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-22 3706 平倉 (延遲 1 天), 報酬: -12.7301%
+INFO:src.backtest.backtester:Completed 1288 trades
+INFO:__main__:✓ 執行交易: 1288 筆
+INFO:__main__:📈 計算績效指標...
+INFO:__main__:✓ 結果已保存到 /Users/sony/ml_stock/dilsy_short/overnight/logs/results/exp_optimization_comparison/exp_opt_i_balanced_sharpe
+INFO:__main__:
+====================================================================================================
+INFO:__main__:生成優化對比報告
+INFO:__main__:====================================================================================================
+
+INFO:__main__:✓ 報告已保存: /Users/sony/ml_stock/dilsy_short/overnight/logs/results/exp_optimization_comparison/sharpe_optimization_report.txt
+INFO:__main__:
+✅ 所有實驗執行完成！
+
