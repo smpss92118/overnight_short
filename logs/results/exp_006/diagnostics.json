@@ -1,0 +1,83 @@
+{
+  "experiment_id": "exp_006",
+  "description": "Top 7 Factors with Percentile Ranking (Optimized Factor Count)",
+  "timestamp": "2026-01-01T14:19:06.495506",
+  "signal_stats": {
+    "total_records": 1533413,
+    "base_signals": "807",
+    "final_signals": "191",
+    "avg_signals_per_day": 0.2641770401106501,
+    "high_score_signals": "198849",
+    "avg_combined_score": 50.19778849131679,
+    "median_combined_score": 49.623767277233924
+  },
+  "liquidity_report": {
+    "total_signals": 191,
+    "avg_turnover": 37.31494388507854,
+    "min_turnover": 20.002815,
+    "max_turnover": 122.18525,
+    "compliance_rate": 100.0,
+    "below_alert_count": 70,
+    "below_alert_pct": 36.64921465968586
+  },
+  "config": {
+    "experiment_id": "exp_006",
+    "phase": 2,
+    "description": "Top 7 Factors with Percentile Ranking (Optimized Factor Count)",
+    "hypothesis": "Exp_001 (Top 5): Sharpe 3.02, 年化 101%\nExp_005 (Top 10): Sharpe 2.43, 年化 84.48% (品質下降)\n\nExp_006 (Top 7): 在中間找最優點\n- Top 5 可能遺漏有效因子 (IC > 0.157)\n- Top 10 可能包含低效因子 (IC < 0.135)\n- Top 7 是中間值，可能是最優的因子數量\n\n預期: Sharpe 在 2.8-3.0 之間，比 Top 10 更好\n",
+    "top_factors": [
+      "volume_vol_ratio_1d",
+      "volume_vol_ratio_5d",
+      "volume_vol_change_pct_1d",
+      "turnover_turnover_ratio_5d",
+      "turnover_turnover_ratio_1d",
+      "turnover_turnover_change_pct_1d",
+      "price_position_gap_log"
+    ],
+    "signal_strategy": {
+      "type": "percentile_ranking",
+      "description": "與 exp_001 完全相同的方法，只改變因子集合\n7 個因子均等加權 (各 1/7 ≈ 14.29%)\n閾值: 綜合分數 >= 80 百分位\n位置限制: 每日 20 檔\n",
+      "factor_weights": {
+        "volume_vol_ratio_1d": 0.1429,
+        "volume_vol_ratio_5d": 0.1429,
+        "volume_vol_change_pct_1d": 0.1429,
+        "turnover_turnover_ratio_5d": 0.1429,
+        "turnover_turnover_ratio_1d": 0.1429,
+        "turnover_turnover_change_pct_1d": 0.1428,
+        "price_position_gap_log": 0.1428
+      },
+      "combined_score_threshold": 80,
+      "max_positions_per_day": 20
+    },
+    "turnover_threshold": 20,
+    "backtest_params": {
+      "train_start": "2023-01-01",
+      "train_end": "2024-12-31",
+      "test_start": "2025-01-01",
+      "test_end": "2025-12-31",
+      "transaction_cost_pct": 0.002
+    },
+    "success_criteria": {
+      "target_improvement": [
+        "Sharpe >= 2.95 (接近 exp_001 的 97%)",
+        "年化報酬 > 98%",
+        "勝率 > 53%"
+      ],
+      "acceptable_range": [
+        "Sharpe >= 2.8 (仍優於 exp_005 的 2.43)",
+        "年化報酬 > 90%"
+      ],
+      "failure_criteria": [
+        "Sharpe < 2.5",
+        "年化報酬 < 80%",
+        "勝率 < 50%"
+      ]
+    },
+    "liquidity_monitoring": {
+      "min_turnover": 20,
+      "target_avg_turnover": 30,
+      "alert_threshold": 25
+    },
+    "notes": "Exp_006 的目標是找到最優的因子數量\n\n預期:\n1. 信號數量: Top 5 的 200 → 預期 205-215\n   理由: 7 個因子略多於 5 個，但遠少於 10 個\n\n2. Sharpe: 預期 2.85-3.0 (應該在 Top 5 附近)\n   理由: 額外的 2 個因子 (IC 0.158, 0.157) 是高質因子\n\n3. 年化報酬: 預期 98-103%\n   理由: 應該與 exp_001 接近\n\n4. 勝率: 預期 53-55%\n   理由: 應該與 exp_001 相近\n\n這個實驗是找「最優因子數量」的關鍵\n\n如果 Exp_006 > Exp_001:\n→ 說明加入第 6-7 個因子有幫助\n→ 可以嘗試 Top 8-9\n\n如果 Exp_006 ≈ Exp_001:\n→ 說明 5 個因子已足夠\n\n如果 Exp_006 < Exp_001 但 > Exp_005:\n→ 說明每增加因子，品質遞減\n→ Top 5 是最優點\n"
+  }
+}
