@@ -1,0 +1,105 @@
+# Experiment 004: IC 加權 vs 均等加權
+# 目標: 利用因子強度差異進一步改善
+
+experiment_id: exp_004
+phase: 1
+description: "Top 5 Factors with IC-weighted Combination"
+
+# 策略假設
+hypothesis: |
+  Exp_001 用均等加權（各 20%），年化 101%, Sharpe 3.02
+
+  不同因子的 IC 值不同：
+  - volume_vol_ratio_1d: IC = 0.1705 (並列最高)
+  - volume_vol_ratio_5d: IC = 0.1705 (並列最高)
+  - volume_vol_change_pct_1d: IC = 0.1629
+  - turnover_turnover_ratio_5d: IC = 0.1617
+  - turnover_turnover_ratio_1d: IC = 0.1617
+
+  按 IC 大小加權，應該能讓更強的因子有更大影響
+  預期：可能進一步改善 Sharpe 和勝率
+
+# Top 5 因子（與 exp_001 相同）
+top_factors:
+  - volume_vol_ratio_1d        # IC: 0.1705
+  - volume_vol_ratio_5d        # IC: 0.1705
+  - volume_vol_change_pct_1d   # IC: 0.1629
+  - turnover_turnover_ratio_5d # IC: 0.1617
+  - turnover_turnover_ratio_1d # IC: 0.1617
+
+# 訊號策略
+signal_strategy:
+  type: "percentile_ranking"
+  description: |
+    與 exp_001 相同的百分位排名方法
+    不同之處：按 IC 值進行加權，而非均等加權
+
+    權重計算:
+    - 先計算所有因子的 IC 總和: 0.1705*2 + 0.1629 + 0.1617*2 = 0.8273
+    - 各因子權重 = 該因子 IC / 總和
+    - volume_vol_ratio_1d: 0.1705 / 0.8273 = 0.206
+    - volume_vol_ratio_5d: 0.1705 / 0.8273 = 0.206
+    - volume_vol_change_pct_1d: 0.1629 / 0.8273 = 0.197
+    - turnover_turnover_ratio_5d: 0.1617 / 0.8273 = 0.195
+    - turnover_turnover_ratio_1d: 0.1617 / 0.8273 = 0.195
+
+  factor_weights:
+    volume_vol_ratio_1d: 0.206        # 0.1705 / 0.8273
+    volume_vol_ratio_5d: 0.206        # 0.1705 / 0.8273
+    volume_vol_change_pct_1d: 0.197   # 0.1629 / 0.8273
+    turnover_turnover_ratio_5d: 0.195 # 0.1617 / 0.8273
+    turnover_turnover_ratio_1d: 0.195 # 0.1617 / 0.8273
+
+  combined_score_threshold: 80  # 保持 exp_001 的 80 百分位
+  max_positions_per_day: 20     # 保持不變
+
+# 成交額基礎條件 (硬性規則 - 不變)
+turnover_threshold: 20  # 2000 萬元
+
+# 回測參數
+backtest_params:
+  train_start: "2023-01-01"
+  train_end: "2024-12-31"
+  test_start: "2025-01-01"
+  test_end: "2025-12-31"
+  transaction_cost_pct: 0.002  # 0.2%
+
+# 成功標準
+success_criteria:
+  # Exp_001 baseline: 101% 年化, 54.77% 勝率, 3.02 Sharpe
+  target_improvement:
+    - "Sharpe > 3.1 (如果能達到，表示有改善)"
+    - "年化報酬 > 105% (至少略優於 exp_001)"
+    - "勝率 > 55%"
+
+  acceptable_range:
+    - "Sharpe > 2.9 (與 exp_001 相近也可接受)"
+    - "年化報酬 > 95%"
+    - "勝率 > 53%"
+
+  failure_criteria:
+    - "年化報酬 < 85%"
+    - "Sharpe < 2.5"
+    - "勝率 < 50%"
+
+# 流動性監控
+liquidity_monitoring:
+  min_turnover: 20
+  target_avg_turnover: 30
+  alert_threshold: 25
+
+# 備註
+notes: |
+  Exp_004 測試因子加權的影響
+
+  直觀理解：
+  - 如果因子 IC 越高，該因子的預測力越強
+  - 按 IC 加權意味著我們更信任 IC 高的因子
+  - 這種方法在因子選擇後期很常見
+
+  風險：
+  - IC 本身也有估計誤差
+  - 過度相信 IC 可能導致過度優化
+
+  預期信號數: 應與 exp_001 的 200 相近
+  （只改變權重，不改變閾值和篩選邏輯）

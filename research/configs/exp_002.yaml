@@ -1,0 +1,84 @@
+# Experiment 002: 百分位閾值優化
+# 目標: 找到最優的信號敏感度
+# Baseline (exp_001): 80 百分位 → 101% 年化, Sharpe 3.02
+
+experiment_id: exp_002
+phase: 1
+description: "Top 5 Factors with Lower Percentile Threshold (70)"
+
+# 策略假設
+hypothesis: |
+  Exp_001 用 80 百分位，年化 101%, Sharpe 3.02
+  降低閾值至 70 百分位可能會：
+  1. 增加信號數量（更多交易機會）
+  2. 降低平均報酬（信號品質稍差）
+  3. 影響勝率（可能降低）
+  需要找到最優點在 70, 75, 80, 85 之間
+
+# Top 5 因子（與 exp_001 相同）
+top_factors:
+  - volume_vol_ratio_1d        # IC: 0.1705
+  - volume_vol_ratio_5d        # IC: 0.1705
+  - volume_vol_change_pct_1d   # IC: 0.1629
+  - turnover_turnover_ratio_5d # IC: 0.1617
+  - turnover_turnover_ratio_1d # IC: 0.1617
+
+# 訊號策略
+signal_strategy:
+  type: "percentile_ranking"
+  description: |
+    與 exp_001 完全相同，只改變百分位閾值
+    降低至 70 百分位測試信號敏感度
+
+  factor_weights:
+    volume_vol_ratio_1d: 0.20
+    volume_vol_ratio_5d: 0.20
+    volume_vol_change_pct_1d: 0.20
+    turnover_turnover_ratio_5d: 0.20
+    turnover_turnover_ratio_1d: 0.20
+
+  combined_score_threshold: 70  # 降低至 70 百分位
+  max_positions_per_day: 20     # 保持不變
+
+# 成交額基礎條件 (硬性規則 - 不變)
+turnover_threshold: 20  # 2000 萬元（必須保留，避免買不到小股票）
+
+# 回測參數
+backtest_params:
+  train_start: "2023-01-01"
+  train_end: "2024-12-31"
+  test_start: "2025-01-01"
+  test_end: "2025-12-31"
+  transaction_cost_pct: 0.002  # 0.2% (進出各 0.1%)
+
+# 成功標準（相比 exp_001）
+success_criteria:
+  # Exp_001 baseline: 101% 年化, 54.77% 勝率, 3.02 Sharpe
+  target_scenarios:
+    - "年化報酬 > 80% (允許權衡以增加交易數量)"
+    - "Sharpe 不低於 2.5 (可接受小幅下降)"
+    - "勝率 > 52% (維持良好績效)"
+
+  failure_criteria:
+    - "年化報酬 < 50%"
+    - "Sharpe < 2.0"
+    - "勝率 < 48%"
+
+# 流動性監控 (新增)
+liquidity_monitoring:
+  min_turnover: 20              # 硬約束：最低 20M
+  target_avg_turnover: 30       # 目標平均成交額 30M+
+  alert_threshold: 25           # 平均成交額低於 25M 時警告
+
+# 備註
+notes: |
+  Exp_002 的目的是理解百分位閾值對績效的影響曲線
+
+  預期行為:
+  1. 信號數量: exp_001 的 200 → 預期 350-400 (75% 增加)
+  2. 勝率: 可能從 54.77% 降至 52-53%
+  3. 平均報酬: 從 0.51% 降至 0.35-0.40%
+  4. 年化報酬: 可能保持 80-90% (視信號數量)
+
+  所有信號必須滿足 turnover > 20M 的流動性要求
+  如果平均成交額下降到危險水平（<25M），需要評估實際可執行性

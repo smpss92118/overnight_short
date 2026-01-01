@@ -1,0 +1,115 @@
+# Experiment 008: Top 5 Factors with Wider -5% Stop-Loss
+# 目標: 測試更寬鬆的停損是否能在風險和報酬之間取得平衡
+
+experiment_id: exp_008
+phase: 3
+description: "Top 5 Factors with Wider -5% Stop-Loss (Risk Management V2)"
+
+# 策略假設
+hypothesis: |
+  Exp_007 failed with -2% stop-loss (Sharpe -2.18 vs exp_001 3.02)
+
+  Problem: -2% threshold triggered 51 times (25.6% of trades)
+  - Too many false stops on intraday volatility
+  - Many would-be winners cut early
+  - Caught at worst price (high)
+
+  Exp_008 solution: Use wider -5% stop-loss
+  - Expected: ~15% of trades stopped (10-20 trades)
+  - Rationale: Allow positions time to work, catch only big moves
+  - Close on bad signals, not bad luck
+
+  Expected results:
+  - Sharpe: 2.7-2.9 (recover most of exp_001's edge)
+  - Max drawdown: -18% to -20% (slight protection)
+  - Annual return: 95-105% (similar to exp_001)
+  - Win rate: 52-54% (nearly same as exp_001)
+
+# Top 5 因子 (與 exp_001 相同)
+top_factors:
+  - volume_vol_ratio_1d                 # IC: 0.1705
+  - volume_vol_ratio_5d                 # IC: 0.1705
+  - volume_vol_change_pct_1d            # IC: 0.1629
+  - turnover_turnover_ratio_5d          # IC: 0.1617
+  - turnover_turnover_ratio_1d          # IC: 0.1617
+
+# 訊號策略 (與 exp_001 相同)
+signal_strategy:
+  type: "percentile_ranking"
+  description: |
+    與 exp_001 完全相同的訊號產生
+    5 個因子均等加權 (各 20%)
+    閾值: 綜合分數 >= 80 百分位
+    位置限制: 每日 20 檔
+
+  factor_weights:
+    volume_vol_ratio_1d: 0.20
+    volume_vol_ratio_5d: 0.20
+    volume_vol_change_pct_1d: 0.20
+    turnover_turnover_ratio_5d: 0.20
+    turnover_turnover_ratio_1d: 0.20
+
+  combined_score_threshold: 80  # 保持 exp_001 的設定
+  max_positions_per_day: 20     # 保持不變
+
+# 成交額基礎條件 (硬性規則 - 不變)
+turnover_threshold: 20  # 2000 萬元
+
+# 停損參數
+stop_loss_params:
+  type: "fixed"
+  stop_loss_pct: 0.05  # 更寬鬆的 -5% 停損 (vs exp_007 的 -2%)
+  description: |
+    For short positions, stop-loss triggers when:
+    - high >= entry_price * 1.05 (5% loss limit)
+    - Exit at high price
+
+# 回測參數
+backtest_params:
+  train_start: "2023-01-01"
+  train_end: "2024-12-31"
+  test_start: "2025-01-01"
+  test_end: "2025-12-31"
+  transaction_cost_pct: 0.002  # 0.2%
+
+# 成功標準
+success_criteria:
+  # Exp_001 baseline: 101% 年化, 54.77% 勝率, 3.02 Sharpe, -16.51% max DD
+  target_improvement:
+    - "Sharpe >= 2.8 (recover 93% of edge)"
+    - "Annual return >= 98% (near exp_001)"
+    - "Max drawdown -18% to -20% (slight protection)"
+    - "Win rate >= 52% (near exp_001's 54.77%)"
+
+  acceptable_range:
+    - "Sharpe >= 2.6 (86% of edge)"
+    - "Annual return >= 95%"
+    - "Max drawdown < -22%"
+
+  failure_criteria:
+    - "Sharpe < 2.3"
+    - "Annual return < 85%"
+    - "Max drawdown < -25% (worse than exp_001)"
+
+# 流動性監控
+liquidity_monitoring:
+  min_turnover: 20
+  target_avg_turnover: 30
+  alert_threshold: 25
+
+# 備註
+notes: |
+  Exp_008 是從 exp_007 失敗中的學習
+
+  Key insight: T+1 overnight strategy 不適合 tight stop-loss
+  - 位置需要時間運作 (可能隔日才獲利)
+  - -2% 觸發太頻繁，cut winners too early
+  - -5% 應該足以保護，但不會過度干涉
+
+  如果 exp_008 成功:
+  → Phase 3 下一步: Exp_009 (組合級停損 portfolio-level stops)
+  → 比較每筆停損 vs 組合級停損
+
+  如果 exp_008 還是失敗:
+  → 結論: 這個策略不適合 per-trade stops
+  → 改採組合級風險管理或動態部位大小調整

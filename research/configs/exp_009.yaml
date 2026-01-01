@@ -1,0 +1,139 @@
+# Experiment 009: Walk-Forward Out-of-Sample Validation
+# 目標: 驗證 Exp_001 的樣本外表現和泛化能力
+
+experiment_id: exp_009
+phase: 4
+description: "Top 5 Factors - Walk-Forward Validation (2023 train → 2024 test)"
+
+# 策略假設
+hypothesis: |
+  Walk-forward 測試驗證泛化能力
+
+  基準 (Exp_001 完整期間):
+  - 訓練: 2023-2024
+  - 測試: 2025
+  - 結果: Sharpe 3.02, 年化 101%
+
+  Exp_009 (Walk-forward):
+  - 訓練: 2023
+  - 測試: 2024
+  - 預期: Sharpe > 2.5 (vs 3.02 of exp_001)
+  - 允許: 15% 的降速 (泛化成本)
+
+  重要問題:
+  1. 2024 年的表現如何? (exp_001 在 2024 +21.01%)
+  2. 樣本外 Sharpe 是否仍 > 2.5?
+  3. Max drawdown 是否可控 (< -25%)?
+  4. 是否存在過度擬合?
+
+# Top 5 因子 (與 exp_001 相同)
+top_factors:
+  - volume_vol_ratio_1d                 # IC: 0.1705
+  - volume_vol_ratio_5d                 # IC: 0.1705
+  - volume_vol_change_pct_1d            # IC: 0.1629
+  - turnover_turnover_ratio_5d          # IC: 0.1617
+  - turnover_turnover_ratio_1d          # IC: 0.1617
+
+# 訊號策略 (與 exp_001 相同)
+signal_strategy:
+  type: "percentile_ranking"
+  description: |
+    與 exp_001 完全相同的訊號產生
+    5 個因子均等加權 (各 20%)
+    閾值: 綜合分數 >= 80 百分位
+    位置限制: 每日 20 檔
+
+  factor_weights:
+    volume_vol_ratio_1d: 0.20
+    volume_vol_ratio_5d: 0.20
+    volume_vol_change_pct_1d: 0.20
+    turnover_turnover_ratio_5d: 0.20
+    turnover_turnover_ratio_1d: 0.20
+
+  combined_score_threshold: 80
+  max_positions_per_day: 20
+
+# 成交額基礎條件 (硬性規則 - 不變)
+turnover_threshold: 20  # 2000 萬元
+
+# 回測參數 - WALK-FORWARD (不同於 exp_001)
+backtest_params:
+  train_start: "2023-01-01"      # 只用 2023 訓練
+  train_end: "2023-12-31"
+  test_start: "2024-01-01"       # 2024 作為測試
+  test_end: "2024-12-31"
+  transaction_cost_pct: 0.002    # 0.2%
+
+# 成功標準
+success_criteria:
+  # Exp_001 baseline: 完整期間 Sharpe 3.02, 年化 101%
+  # Exp_001 2024: 年化 +21.01% (很強)
+  target_improvement:
+    - "Sharpe >= 2.5 (83% of full-period exp_001)"
+    - "年化報酬 >= 15% (on 2024 out-of-sample)"
+    - "勝率 >= 50% (略低於 54.77% 可接受)"
+    - "Max drawdown < -25% (測試期)"
+
+  acceptable_range:
+    - "Sharpe >= 2.2 (73% of full-period)"
+    - "年化報酬 >= 10%"
+    - "Max drawdown < -30%"
+
+  failure_criteria:
+    - "Sharpe < 2.0 (過度擬合跡象)"
+    - "年化報酬 < 5%"
+    - "勝率 < 45%"
+    - "Max drawdown > -35% (風險過大)"
+
+# 流動性監控
+liquidity_monitoring:
+  min_turnover: 20
+  target_avg_turnover: 30
+  alert_threshold: 25
+
+# 備註
+notes: |
+  Exp_009 的目標: 樣本外驗證
+
+  Walk-forward 設置:
+  - 訓練期 (in-sample): 2023 全年
+  - 測試期 (out-of-sample): 2024 全年
+  - 理由: 2023 完整訓練一年, 2024 完整測試一年
+
+  預期結果:
+  1. 泛化損失 ~15%
+     - Exp_001 (完整): Sharpe 3.02
+     - Exp_009 (樣本外): Sharpe 2.5-2.8 (預期)
+     - 差異來自: 樣本變異、過度擬合、市場變化
+
+  2. 2024 年表現驗證
+     - Exp_001 2024 年: +21.01% (已知)
+     - Exp_009 2024 年: 應近似 +21.01% (驗證)
+     - 如果接近 → 沒有過度擬合
+     - 如果大幅下降 → 可能過度擬合
+
+  3. 風險特性
+     - 2023 數據少 (只有訓練樣本)
+     - 2024 測試期風險可能更高
+     - Max DD 預計 -20% 到 -30%
+
+  成功標準解釋:
+  - Sharpe >= 2.5: 證明泛化能力
+  - 年化 >= 15%: 驗證 2024 實際表現
+  - Max DD < -25%: 風險在可控範圍
+
+  失敗警告:
+  - 如果 Sharpe < 2.0: 表示過度擬合
+  - 如果年化 < 5%: 表示不穩定
+  - 如果 DD > -35%: 表示風險管理有問題
+
+  下一步:
+  如果 Exp_009 成功:
+  → 進行 Exp_010-012 (參數敏感度分析)
+  → 部署準備清單
+  → 紙上交易驗證
+
+  如果 Exp_009 失敗:
+  → 調查失敗原因 (過度擬合? 市場變化? 信號質量?)
+  → 考慮使用更長的訓練期 (2023-2024)
+  → 或重新檢視因子選擇
