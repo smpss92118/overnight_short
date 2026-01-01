@@ -1,0 +1,144 @@
+INFO:__main__:
+====================================================================================================
+INFO:__main__:開始執行Walk-Forward回測 (Phase 4)
+INFO:__main__:方案B: 10M流動性 + 65百分位 + 18因子
+INFO:__main__:====================================================================================================
+
+INFO:__main__:【Step 1】📥 加載2023-2024全量數據...
+INFO:src.utils.data_loader:Loading parquet files from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet
+INFO:src.utils.data_loader:Loaded 999550 records from 724 files
+INFO:src.utils.data_loader:Date range: 2023-01-03 to 2024-12-31
+INFO:src.utils.data_loader:Unique stocks: 2221
+INFO:src.utils.data_loader:Data quality report: {'null_values': {'open': 104}, 'extreme_moves': '270 records with >20% intraday move', 'limit_up_count': 3806, 'limit_down_count': 1273}
+INFO:src.utils.data_loader:Prepared backtest data with shape (999550, 13)
+INFO:src.utils.data_loader:Turnover range: 0.00M - 130.12M
+INFO:__main__:✓ 加載 999,550 條記錄, 2221 支股票
+INFO:__main__:
+【Step 2】📊 分割訓練期 (2023) 和測試期 (2024)...
+INFO:__main__:✓ 訓練期: 481664 條記錄
+INFO:__main__:✓ 測試期: 517886 條記錄
+INFO:__main__:
+【Step 3】🧮 在訓練期 (2023) 計算因子...
+INFO:src.analysis.factor_engine:FactorEngine initialized with 481664 records
+INFO:src.analysis.factor_engine:Generating all candidate factors...
+INFO:src.analysis.factor_engine:Added 9 volume factors
+INFO:src.analysis.factor_engine:Added 10 turnover factors
+INFO:src.analysis.factor_engine:Added 7 volatility factors
+/Users/sony/ml_stock/dilsy_short/overnight/src/analysis/factor_engine.py:192: FutureWarning: The default fill_method='ffill' in SeriesGroupBy.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+INFO:src.analysis.factor_engine:Added 10 price_position factors
+INFO:src.analysis.factor_engine:Added 6 momentum factors
+INFO:src.analysis.factor_engine:Added 5 ranking factors
+INFO:src.analysis.factor_engine:Added 5 hybrid factors
+INFO:src.analysis.factor_engine:Generated 52 factors (excluding sid, name, date, close, is_limit_up)
+INFO:__main__:✓ 訓練期因子計算完成
+INFO:__main__:
+【Step 4】🧮 在測試期 (2024) 計算因子...
+INFO:src.analysis.factor_engine:FactorEngine initialized with 517886 records
+INFO:src.analysis.factor_engine:Generating all candidate factors...
+INFO:src.analysis.factor_engine:Added 9 volume factors
+INFO:src.analysis.factor_engine:Added 10 turnover factors
+INFO:src.analysis.factor_engine:Added 7 volatility factors
+/Users/sony/ml_stock/dilsy_short/overnight/src/analysis/factor_engine.py:192: FutureWarning: The default fill_method='ffill' in SeriesGroupBy.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+INFO:src.analysis.factor_engine:Added 10 price_position factors
+INFO:src.analysis.factor_engine:Added 6 momentum factors
+INFO:src.analysis.factor_engine:Added 5 ranking factors
+INFO:src.analysis.factor_engine:Added 5 hybrid factors
+INFO:src.analysis.factor_engine:Generated 52 factors (excluding sid, name, date, close, is_limit_up)
+INFO:__main__:✓ 測試期因子計算完成
+INFO:__main__:
+【Step 5】📊 在訓練期 (2023) 生成信號...
+INFO:src.strategy.signal_generator:SignalGenerator initialized with 481664 records
+INFO:src.strategy.signal_generator:Generating aggressive signal with 18 factors
+INFO:src.strategy.signal_generator:Price range: $50-$300, Turnover: >$10M
+INFO:src.strategy.signal_generator:Combined threshold: 65 percentile, Max positions: 30
+INFO:src.strategy.signal_generator:Aggressive signal generation complete. Total signals: 187
+INFO:__main__:✓ 訓練期信號: 187 個
+INFO:__main__:
+【Step 6】📊 在測試期 (2024) 生成信號 (使用訓練期權重)...
+INFO:src.strategy.signal_generator:SignalGenerator initialized with 517886 records
+INFO:src.strategy.signal_generator:Generating aggressive signal with 18 factors
+INFO:src.strategy.signal_generator:Price range: $50-$300, Turnover: >$10M
+INFO:src.strategy.signal_generator:Combined threshold: 65 percentile, Max positions: 30
+INFO:src.strategy.signal_generator:Aggressive signal generation complete. Total signals: 351
+INFO:__main__:✓ 測試期信號: 351 個
+INFO:__main__:
+【Step 7】⚙️ 在測試期 (2024) 執行回測...
+INFO:src.backtest.backtester:Backtester initialized with 517886 records
+INFO:src.backtest.backtester:Cost model: CostModel(commission_entry=0.10%, commission_exit=0.10%, tax=0.00%, slippage=0.00%, total=0.20%)
+INFO:src.backtest.backtester:Running backtest with turnover threshold 10M
+INFO:src.backtest.backtester:Trading dates: 2024-01-02 to 2024-12-31
+INFO:src.backtest.backtester:Total trading days: 242
+INFO:src.backtest.backtester:2024-03-15 3017 漲停 (10.93%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-18 3017 平倉 (延遲 1 天), 報酬: -13.5226%
+INFO:src.backtest.backtester:2024-03-18 1503 漲停 (9.73%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-19 1503 平倉 (延遲 1 天), 報酬: -14.2167%
+INFO:src.backtest.backtester:2024-03-25 1503 漲停 (11.15%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-03-26 1503 平倉 (延遲 1 天), 報酬: -16.1375%
+INFO:src.backtest.backtester:2024-04-11 2363 漲停 (10.38%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-12 2363 平倉 (延遲 1 天), 報酬: -13.8808%
+INFO:src.backtest.backtester:2024-04-12 1514 漲停 (10.89%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-04-15 1514 平倉 (延遲 1 天), 報酬: -13.6286%
+INFO:src.backtest.backtester:2024-08-27 5443 漲停 (9.70%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-08-28 5443 平倉 (延遲 1 天), 報酬: -11.7512%
+INFO:src.backtest.backtester:2024-11-14 3706 漲停 (9.92%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-15 3706 平倉 (延遲 1 天), 報酬: -7.3637%
+INFO:src.backtest.backtester:2024-11-21 3706 漲停 (10.06%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2024-11-22 3706 平倉 (延遲 1 天), 報酬: -12.7301%
+INFO:src.backtest.backtester:Completed 1026 trades
+INFO:__main__:✓ 測試期交易: 1026 筆
+INFO:__main__:
+【Step 8】📈 計算測試期績效指標...
+/Users/sony/ml_stock/dilsy_short/overnight/src/backtest/metrics.py:120: FutureWarning: 'M' is deprecated and will be removed in a future version, please use 'ME' instead.
+  monthly_returns = self.daily_returns_df.set_index('date')['daily_return'].resample('M').sum()
+INFO:__main__:✓ Sharpe: 0.7869
+INFO:__main__:✓ 年化報酬: 103.94%
+INFO:__main__:✓ 最大回撤: -61.77%
+INFO:__main__:
+【Step 9】⚙️ 在訓練期 (2023) 執行回測 (用於對比)...
+INFO:src.backtest.backtester:Backtester initialized with 481664 records
+INFO:src.backtest.backtester:Cost model: CostModel(commission_entry=0.10%, commission_exit=0.10%, tax=0.00%, slippage=0.00%, total=0.20%)
+INFO:src.backtest.backtester:Running backtest with turnover threshold 10M
+INFO:src.backtest.backtester:Trading dates: 2023-01-03 to 2023-12-29
+INFO:src.backtest.backtester:Total trading days: 239
+INFO:src.backtest.backtester:2023-07-21 2382 漲停 (10.78%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-07-24 2382 平倉 (延遲 1 天), 報酬: -18.1074%
+INFO:src.backtest.backtester:2023-08-16 2382 漲停 (10.20%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-16 3231 漲停 (12.28%), 延遲平倉 (累計 1 次)
+INFO:src.backtest.backtester:2023-08-17 2382 平倉 (延遲 1 天), 報酬: -10.2917%
+INFO:src.backtest.backtester:2023-08-17 3231 平倉 (延遲 1 天), 報酬: -11.8279%
+INFO:src.backtest.backtester:Completed 543 trades
+INFO:__main__:✓ 訓練期交易: 543 筆
+/Users/sony/ml_stock/dilsy_short/overnight/src/backtest/metrics.py:120: FutureWarning: 'M' is deprecated and will be removed in a future version, please use 'ME' instead.
+  monthly_returns = self.daily_returns_df.set_index('date')['daily_return'].resample('M').sum()
+INFO:__main__:✓ Sharpe: 0.4574
+INFO:__main__:✓ 年化報酬: 49.23%
+INFO:__main__:✓ 最大回撤: -64.42%
+INFO:__main__:
+【Step 10】💾 保存結果...
+INFO:__main__:✓ 結果已保存到 /Users/sony/ml_stock/dilsy_short/overnight/logs/results/walkforward
+INFO:__main__:
+【Step 11】📊 生成Walk-Forward對比報告...
+INFO:__main__:✓ 報告已保存: /Users/sony/ml_stock/dilsy_short/overnight/logs/results/walkforward/walkforward_report.txt
+INFO:__main__:
+✅ Walk-Forward回測完成！
+
+
+====================================================================================================
+Walk-Forward 回測摘要
+====================================================================================================
+
+訓練期 (2023):
+  信號: 187個
+  交易: 543筆
+  Sharpe: 0.4574
+  年化報酬: 49.23%
+
+測試期 (2024):
+  信號: 351個
+  交易: 1026筆
+  Sharpe: 0.7869
+  年化報酬: 103.94%
+
+====================================================================================================
