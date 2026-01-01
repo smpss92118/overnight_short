@@ -1,0 +1,98 @@
+# 優化方案 D: 流動性優先
+# 目標: 驗證提高流動性門檻對波動率和Sharpe的影響
+
+experiment_id: exp_opt_d_liquidity_priority
+phase: "Phase 3: Sharpe Optimization"
+description: "Option D - Liquidity Priority: 13M Liquidity, 18 Factors, 65 Percentile"
+
+hypothesis: |
+  驗證流動性提升對Sharpe的影響
+
+  核心改變:
+  - 流動性: 10M → 13M (↑30%)
+  - 百分位: 保持 65
+  - 因子: 保持 18
+
+  預期:
+  - 波動率: 94% → 85%
+  - Sharpe: 1.03 → 1.15-1.25
+  - 年化報酬: 107% → 95-105%
+  - 信號數: 541 → 350-400
+
+top_factors:
+  - volume_vol_ratio_1d
+  - volume_vol_change_pct_1d
+  - turnover_turnover_ratio_1d
+  - turnover_turnover_change_pct_1d
+  - price_position_gap_log
+  - volume_vol_change_1d
+  - turnover_turnover_change_pct_5d
+  - volatility_volatility_rank_cross_section
+  - hybrid_turnover_volatility_interaction
+  - volume_vol_ratio_20d
+  - turnover_turnover_ratio_20d
+  - volatility_volatility_20d
+  - turnover_turnover_change_1d
+  - volatility_volatility_intraday_log
+  - volume_vol_abs
+  - price_position_pct_change_rank
+  - hybrid_price_volume_divergence
+  - volume_vol_ratio_5d
+
+signal_strategy:
+  type: "percentile_ranking_ic_weighted"
+  factor_weights:
+    volume_vol_ratio_1d: 0.074
+    volume_vol_change_pct_1d: 0.071
+    turnover_turnover_ratio_1d: 0.070
+    turnover_turnover_change_pct_1d: 0.069
+    price_position_gap_log: 0.069
+    volume_vol_change_1d: 0.065
+    turnover_turnover_change_pct_5d: 0.055
+    volatility_volatility_rank_cross_section: 0.053
+    hybrid_turnover_volatility_interaction: 0.053
+    volume_vol_ratio_20d: 0.053
+    turnover_turnover_ratio_20d: 0.049
+    volatility_volatility_20d: 0.048
+    turnover_turnover_change_1d: 0.048
+    volatility_volatility_intraday_log: 0.048
+    volume_vol_abs: 0.047
+    price_position_pct_change_rank: 0.041
+    hybrid_price_volume_divergence: 0.039
+    volume_vol_ratio_5d: 0.048
+
+  combined_score_threshold: 65
+  max_positions_per_day: 30
+
+stock_pool:
+  price_min: 50
+  price_max: 300
+  turnover_threshold: 13  # ↑從10M到13M
+
+backtest_params:
+  train_start: "2023-01-01"
+  train_end: "2024-12-31"
+  test_start: "2023-01-01"
+  test_end: "2024-12-31"
+  transaction_cost_pct: 0.002
+  capital_constraint: 500000
+
+success_criteria:
+  must_have:
+    - "Sharpe >= 1.10"
+    - "年化報酬 >= 95%"
+  expected:
+    - "Sharpe >= 1.20"
+    - "年化報酬 >= 100%"
+  ideal:
+    - "Sharpe >= 1.30"
+    - "年化報酬 >= 105%"
+
+notes: |
+  方案D: 驗證流動性因素
+
+  假設: 提高流動性門檻會篩掉高滑價股票，降低波動率
+  預期: 波動率降低3-5%, Sharpe提升至1.15-1.25
+
+  若成功: 進入Exp I (流動性+百分位雙向優化)
+  若失敗: 流動性因素不是主要限制，轉向因子優化

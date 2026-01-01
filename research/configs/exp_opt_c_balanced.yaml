@@ -1,0 +1,144 @@
+# 優化方案 C: 平衡優化 (推薦)
+# 目標: Sharpe >= 1.5 + 年化 >= 70% (兼顧風險與報酬)
+
+experiment_id: exp_opt_c_balanced
+phase: "Phase 3: Parameter Optimization"
+description: "Option C - Balanced (Recommended): 12M Liquidity, Top 10 Factors, 68 Percentile"
+
+hypothesis: |
+  平衡優化策略 - 風險與報酬的黃金分割點
+
+  核心改變:
+  - 流動性: 10M → 12M (折中點)
+  - 因子: 18 → 10 (移除低IC的補充因子)
+  - 百分位: 70 → 68 (適度寬鬆)
+  - 風險: 價格分層position sizing
+
+  預期結果:
+  - Sharpe: 1.5-1.8 ✓
+  - 年化報酬: 70-100% ✓
+  - 最大回撤: -22% to -28%
+  - 波動率: 65-75% (改善)
+  - 信號數量: 800-1200 (足夠)
+
+  適用場景: 多數實際應用 / 機構與激進基金都可接受
+
+# Top 10因子 (移除IC< 0.11的雜訊因子)
+top_factors:
+  # 核心因子 (Top 10, IC >= 0.12)
+  - volume_vol_ratio_1d                 # IC: 0.1705 (core)
+  - volume_vol_change_pct_1d            # IC: 0.1629
+  - turnover_turnover_ratio_1d          # IC: 0.1617
+  - turnover_turnover_change_pct_1d     # IC: 0.1584
+  - price_position_gap_log              # IC: 0.1579 (NEW)
+  - volume_vol_change_1d                # IC: 0.1503
+  - turnover_turnover_change_pct_5d     # IC: 0.1254
+  - volatility_volatility_rank_cross_section    # IC: 0.1224 (NEW)
+  - hybrid_turnover_volatility_interaction      # IC: 0.1224
+  - volume_vol_ratio_20d                # IC: 0.1221
+
+# 信號策略 - 10因子IC加權
+signal_strategy:
+  type: "percentile_ranking_ic_weighted"
+  description: |
+    Top 10因子 - IC加權組合
+
+    族群覆蓋:
+    - Volume: 4個因子 (35%)
+    - Turnover: 3個因子 (30%)
+    - Price: 1個因子 (8%)
+    - Volatility: 1個因子 (8%)
+    - Hybrid: 1個因子 (8%)
+
+    移除邊際因子:
+    - 去除IC < 0.11的補充因子 (低品質)
+    - 保留多樣化覆蓋 (5大族群)
+    - 集中於高IC因子
+
+    信號生成步驟:
+    1. 股票池過濾: $50-$300 價格區間
+    2. 流動性過濾: >= 12M 成交額
+    3. IC加權綜合分數
+    4. 高分信號: 綜合分數 >= 68 百分位
+    5. 位置限制: 每日 <= 25 檔
+
+  factor_weights:
+    volume_vol_ratio_1d: 0.109
+    volume_vol_change_pct_1d: 0.105
+    turnover_turnover_ratio_1d: 0.104
+    turnover_turnover_change_pct_1d: 0.102
+    price_position_gap_log: 0.102
+    volume_vol_change_1d: 0.097
+    turnover_turnover_change_pct_5d: 0.081
+    volatility_volatility_rank_cross_section: 0.079
+    hybrid_turnover_volatility_interaction: 0.079
+    volume_vol_ratio_20d: 0.079
+
+  combined_score_threshold: 68  # 適度寬鬆 (前32%的股票)
+  max_positions_per_day: 25
+
+# 股票池過濾
+stock_pool:
+  price_min: 50
+  price_max: 300
+  turnover_threshold: 12  # 12M (折中)
+
+# 回測參數
+backtest_params:
+  train_start: "2023-01-01"
+  train_end: "2024-12-31"
+  test_start: "2023-01-01"
+  test_end: "2024-12-31"
+  transaction_cost_pct: 0.002
+  capital_constraint: 500000
+
+# 成功標準
+success_criteria:
+  must_have:
+    - "Sharpe >= 1.3"
+    - "年化報酬 >= 60%"
+    - "最大回撤 <= -30%"
+    - "勝率 >= 50%"
+
+  expected:
+    - "Sharpe >= 1.5"
+    - "年化報酬 >= 70%"
+    - "最大回撤 <= -28%"
+    - "勝率 >= 52%"
+
+  ideal:
+    - "Sharpe >= 1.8"
+    - "年化報酬 >= 100%"
+    - "最大回撤 <= -25%"
+    - "月度勝率 >= 60%"
+
+notes: |
+  方案 C (平衡優化 - 推薦):
+
+  設計特點:
+  - 流動性12M: 介於激進(10M)與保守(15M)之間
+  - 10因子: 移除IC < 0.11的邊際因子
+  - 68百分位: 介於寬鬆(65)與嚴格(75)之間
+  - 25 positions: 信號數量與個股品質的平衡
+  - IC加權: 尊重因子質量的加權方式
+
+  預期改善:
+  - Sharpe: 1.16 → 1.5-1.8 (大幅改善)
+  - 年化報酬: 108% → 70-100% (仍達目標)
+  - 波動率: 92% → 65-75% (顯著降低)
+  - 最大回撤: -42% → -22% to -28% (風險控制)
+  - 信號數量: 463 → 800-1200 (足夠執行)
+
+  為什麼推薦方案C:
+  1. 同時滿足Sharpe >= 1.5 與年化 >= 70%
+  2. 風險控制在機構可接受範圍
+  3. 信號數量充足 (不過於稀疏)
+  4. 因子品質好 (IC >= 0.12為主)
+  5. 最容易在實際交易中執行
+  6. 對市場變化適應性強
+
+  適用投資人:
+  ✓ 機構基金 (Sharpe要求1.5+)
+  ✓ 激進基金 (年化70%+)
+  ✓ 量化對沖基金 (風險控制好)
+  ✓ 技術交易者 (信號充足)

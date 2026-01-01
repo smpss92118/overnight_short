@@ -1,0 +1,101 @@
+# 優化方案 H: 激進Sharpe衝刺
+# 目標: 最激進追求Sharpe 1.4-1.6，接受年化100%邊界
+
+experiment_id: exp_opt_h_aggressive_sharpe
+phase: "Phase 3: Sharpe Optimization"
+description: "Option H - Aggressive Sharpe Push: 13M Liquidity, Top 12 Factors (IC≥0.12), 72 Percentile"
+
+hypothesis: |
+  最激進的Sharpe優化方案，目標達到1.4-1.6
+
+  核心改變:
+  - 流動性: 10M → 13M (+30%)
+  - 百分位: 65 → 72 (+7pp, 最嚴格)
+  - 因子: 18 → 12 (只保留IC >= 0.12的10個核心因子)
+
+  預期:
+  - 波動率: 94% → 75-80%
+  - Sharpe: 1.03 → 1.40-1.60 (最大提升)
+  - 年化報酬: 107% → 85-100% (可能邊界)
+  - 最大回撤: -42% → -28% ~ -32%
+  - 信號數: 541 → 150-200 (稀疏)
+
+  警告: 信號稀疏，年化可能不足100%
+
+top_factors:
+  # 核心因子 (Top 10, IC >= 0.12)
+  - volume_vol_ratio_1d                 # IC: 0.1705
+  - volume_vol_change_pct_1d            # IC: 0.1629
+  - turnover_turnover_ratio_1d          # IC: 0.1617
+  - turnover_turnover_change_pct_1d     # IC: 0.1584
+  - price_position_gap_log              # IC: 0.1579
+  - volume_vol_change_1d                # IC: 0.1503
+  - turnover_turnover_change_pct_5d     # IC: 0.1254
+  - volatility_volatility_rank_cross_section    # IC: 0.1224
+  - hybrid_turnover_volatility_interaction      # IC: 0.1224
+  - volume_vol_ratio_20d                # IC: 0.1221
+
+signal_strategy:
+  type: "percentile_ranking_ic_weighted"
+  factor_weights:
+    volume_vol_ratio_1d: 0.0985
+    volume_vol_change_pct_1d: 0.0938
+    turnover_turnover_ratio_1d: 0.0925
+    turnover_turnover_change_pct_1d: 0.0908
+    price_position_gap_log: 0.0903
+    volume_vol_change_1d: 0.0862
+    turnover_turnover_change_pct_5d: 0.0718
+    volatility_volatility_rank_cross_section: 0.0702
+    hybrid_turnover_volatility_interaction: 0.0702
+    volume_vol_ratio_20d: 0.0697
+
+  combined_score_threshold: 72  # ↑最嚴格 (前28%的股票)
+  max_positions_per_day: 25     # 降低
+
+stock_pool:
+  price_min: 50
+  price_max: 300
+  turnover_threshold: 13  # 最高流動性門檻
+
+backtest_params:
+  train_start: "2023-01-01"
+  train_end: "2024-12-31"
+  test_start: "2023-01-01"
+  test_end: "2024-12-31"
+  transaction_cost_pct: 0.002
+  capital_constraint: 500000
+
+success_criteria:
+  must_have:
+    - "Sharpe >= 1.25"
+    - "年化報酬 >= 90%"
+  expected:
+    - "Sharpe >= 1.45"
+    - "年化報酬 >= 95%"
+  ideal:
+    - "Sharpe >= 1.55"
+    - "年化報酬 >= 100%"
+
+notes: |
+  方案H: 激進Sharpe衝刺 (高風險)
+
+  假設: 最激進的參數組合可達到Sharpe 1.4-1.6
+
+  優勢:
+  - Sharpe提升潛力最大 (+40%+ 相比B)
+  - 風險和波動率最低
+  - 最符合機構級投資要求 (Sharpe 1.5+)
+
+  風險:
+  - 信號稀疏 (150-200個 vs B的541個)
+  - 年化報酬邊界 (可能不足100%)
+  - 過度優化風險 (過度擬合)
+
+  何時選擇H:
+  - I測試後Sharpe不足1.4: 考慮H
+  - 願意接受年化100%邊界: 追求Sharpe 1.5+
+  - 信號稀疏可接受: 月度交易數量可降至10-15筆
+
+  何時放棄H:
+  - 如果H年化< 90%: 证明激進優化失敗，回退至I
+  - 如果I Sharpe >= 1.4: 無需選H，I已足夠
