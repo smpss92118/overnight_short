@@ -157,8 +157,18 @@ def run_single_backtest(config_path: str, config_name: str) -> Dict:
         results_dir = Path(f'/Users/sony/ml_stock/dilsy_short/overnight/logs/results/exp_optimization_comparison/{experiment_id}')
         results_dir.mkdir(parents=True, exist_ok=True)
 
+        # 轉換 numpy/pandas 類型為 Python 原生類型
+        metrics_serializable = {}
+        for key, value in metrics.items():
+            if isinstance(value, (np.integer, np.floating)):
+                metrics_serializable[key] = float(value) if isinstance(value, np.floating) else int(value)
+            elif isinstance(value, (int, float)):
+                metrics_serializable[key] = value
+            else:
+                metrics_serializable[key] = str(value)
+
         with open(results_dir / 'metrics.json', 'w') as f:
-            json.dump(metrics, f, indent=2)
+            json.dump(metrics_serializable, f, indent=2)
 
         if len(trades_df) > 0:
             trades_df.to_parquet(results_dir / 'trades.parquet')
