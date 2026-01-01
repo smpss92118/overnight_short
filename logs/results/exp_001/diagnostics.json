@@ -1,0 +1,63 @@
+{
+  "experiment_id": "exp_001",
+  "description": "Top 5 Factor Combined Signal with Percentile Ranking",
+  "timestamp": "2026-01-01T12:33:34.354595",
+  "signal_stats": {
+    "total_records": 1533413,
+    "base_signals": "807",
+    "high_score_signals": "277471",
+    "final_signals": "200",
+    "avg_combined_score": 50.2309016297527,
+    "median_combined_score": 49.76910045518129,
+    "avg_signals_per_day": 0.2766251728907331
+  },
+  "config": {
+    "experiment_id": "exp_001",
+    "phase": 1,
+    "description": "Top 5 Factor Combined Signal with Percentile Ranking",
+    "hypothesis": "成交量和成交額的比率因子具有最強的反轉預測能力 (IC > 0.16)。\n通過組合這 5 個因子，對股票進行打分和排名，\n只選擇這些因子值都在高位的股票進行做空，\n可以提升訊號品質，改善勝率和報酬。\n",
+    "top_factors": [
+      "volume_vol_ratio_1d",
+      "volume_vol_ratio_5d",
+      "volume_vol_change_pct_1d",
+      "turnover_turnover_ratio_5d",
+      "turnover_turnover_ratio_1d"
+    ],
+    "signal_strategy": {
+      "type": "percentile_ranking",
+      "description": "1. 計算每個因子在全市場中的百分位排名 (0-100)\n2. 對 5 個因子的百分位進行加權平均\n3. 權重: 均等加權 (每個 20%)\n4. 篩選標準: 綜合分數 >= 80 百分位\n5. 每日最多選 20 檔股票進行做空\n",
+      "factor_weights": {
+        "volume_vol_ratio_1d": 0.2,
+        "volume_vol_ratio_5d": 0.2,
+        "volume_vol_change_pct_1d": 0.2,
+        "turnover_turnover_ratio_5d": 0.2,
+        "turnover_turnover_ratio_1d": 0.2
+      },
+      "combined_score_threshold": 80,
+      "max_positions_per_day": 20
+    },
+    "turnover_threshold": 20,
+    "backtest_params": {
+      "train_start": "2023-01-01",
+      "train_end": "2024-12-31",
+      "test_start": "2025-01-01",
+      "test_end": "2025-12-31",
+      "transaction_cost_pct": 0.002
+    },
+    "success_criteria": {
+      "annualized_return": "> 0",
+      "sharpe_ratio": "> 0",
+      "win_rate": "> 48%",
+      "max_drawdown": "< -40%",
+      "cost_sensitivity_2x": "Sharpe > 0",
+      "test_consistency": "2025 年 Sharpe > -0.5"
+    },
+    "failure_criteria": [
+      "年化報酬 < -20%",
+      "Sharpe < -1.0",
+      "勝率 < 45%",
+      "2025 年 Sharpe < -1.0"
+    ],
+    "notes": "這是 Phase 1 的第一個實驗，聚焦在「訊號品質改進」而非「成本優化」。\n\n關鍵測試：\n1. 高百分位篩選是否能提升勝率？\n2. 5 因子組合的邊際效應如何？\n3. 2025 年的樣本外效果？\n\n可能的改進方向：\n- 調整百分位閾值（目前 80，可試 70/75/85）\n- 調整因子權重（目前均等，可根據 IC 加權）\n- 限制部位數量（目前 20，可試 10/15）\n"
+  }
+}
