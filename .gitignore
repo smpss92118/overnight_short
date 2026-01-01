@@ -69,3 +69,6 @@ env/
 # MacOS
 .DS_Store
 
+# 專案特定資料夾
+# 使用者指定忽略原始資料 (WHY: User requested specifically to ignore raw data)
+data/raw/
