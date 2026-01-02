@@ -47,6 +47,12 @@ class FactorEngine:
         self._generate_ranking_factors()
         self._generate_hybrid_factors()
 
+        # 新增 Phase 5 Layer 2 的高階因子族群
+        self._generate_physics_factors()
+        self._generate_advanced_stats_factors()
+        self._generate_advanced_math_factors()
+        self._generate_geometry_factors()
+
         # 添加索引欄位
         self.factors['sid'] = self.data['sid']
         self.factors['name'] = self.data['name']
@@ -188,6 +194,10 @@ class FactorEngine:
         factors_dict['down_ratio'] = ((self.data['open'] - self.data['low']) /
                                       (self.data['high'] - self.data['low'] + 1e-8))
 
+        # 價格位置百分比變化排名
+        self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+        factors_dict['pct_change_rank'] = self.data.groupby('date')['pct_change_position'].rank(pct=True)
+
         self._add_factors(factors_dict, 'price_position')
 
     def _generate_momentum_factors(self):
@@ -268,6 +278,11 @@ class FactorEngine:
             self.data.groupby('date')['turnover'].rank(pct=True)
         )
 
+        # 價格成交量發散 (高漲幅但低成交額 = 弱反轉; 低漲幅但高成交額 = 蓄力信號)
+        momentum_rank = self.data.groupby('date')['daily_pct_change'].rank(pct=True)
+        turnover_rank = self.data.groupby('date')['turnover'].rank(pct=True)
+        factors_dict['price_volume_divergence'] = np.abs(momentum_rank - turnover_rank)
+
         self._add_factors(factors_dict, 'hybrid')
 
     def _add_factors(self, factors_dict: Dict, group_name: str):
@@ -322,3 +337,366 @@ class FactorEngine:
         logger.info(f"Cleaned factors. Remaining NaN: {factors_clean[factor_cols].isna().sum().sum()}")
 
         return factors_clean
+
+    # ==================== Phase 5 Layer 2: 高階因子 ====================
+
+    def _generate_physics_factors(self):
+        """物理族因子 - 基於牛頓物理法則"""
+        factors_dict = {}
+
+        # 物理力因子: F = ma
+        factors_dict['force_20d'] = self._calculate_phys_force()
+
+        # 角動量因子: L = r × mv
+        factors_dict['angular_momentum'] = self._calculate_angular_momentum()
+
+        # 熵因子: Shannon entropy
+        factors_dict['entropy_20d'] = self._calculate_entropy()
+
+        self._add_factors(factors_dict, 'physics')
+
+    def _calculate_phys_force(self):
+        """
+        計算物理力因子: F = ma
+        - 質量: 成交量 Z-Score (50日滾動)
+        - 速度: 日漲跌幅
+        - 加速度: 速度變化的3日平滑
+        """
+        # 1. 質量: 成交量 Z-Score (50日滾動)
+        volume_mean_50d = self.data.groupby('sid')['volume'].transform(
+            lambda x: x.rolling(50, min_periods=10).mean()
+        )
+        volume_std_50d = self.data.groupby('sid')['volume'].transform(
+            lambda x: x.rolling(50, min_periods=10).std()
+        )
+        mass = (self.data['volume'] - volume_mean_50d) / (volume_std_50d + 1e-8)
+
+        # 2. 速度: 日漲跌幅
+        velocity = self.data['daily_pct_change']
+
+        # 3. 加速度: 速度變化的3日平滑
+        velocity_change = self.data.groupby('sid')['daily_pct_change'].diff()
+        acceleration = velocity_change.rolling(3, min_periods=1).mean()
+
+        # 4. 力 = 質量 × 加速度
+        force = mass * acceleration
+
+        # 5. 20日移動平均
+        phys_force_20d = force.groupby(self.data['sid']).transform(
+            lambda x: x.rolling(20, min_periods=5).mean()
+        )
+
+        return phys_force_20d
+
+    def _calculate_angular_momentum(self):
+        """
+        計算角動量因子: L = r × mv
+        - r: 價格偏離20日均線的距離
+        - m: 成交量 Z-Score
+        - v: 日漲跌幅
+        """
+        # 半徑: 價格偏離20日均線
+        ma20 = self.data.groupby('sid')['close'].transform(
+            lambda x: x.rolling(20, min_periods=5).mean()
+        )
+        radius = (self.data['close'] - ma20) / (ma20 + 1e-8)
+
+        # 質量: 成交量 Z-Score (20日)
+        volume_mean = self.data.groupby('sid')['volume'].transform(
+            lambda x: x.rolling(20, min_periods=5).mean()
+        )
+        volume_std = self.data.groupby('sid')['volume'].transform(
+            lambda x: x.rolling(20, min_periods=5).std()
+        )
+        mass = (self.data['volume'] - volume_mean) / (volume_std + 1e-8)
+
+        # 速度: 日漲跌幅
+        velocity = self.data['daily_pct_change']
+
+        # 角動量 L = r × mv
+        angular_momentum = radius * mass * velocity
+
+        return angular_momentum
+
+    def _calculate_entropy(self):
+        """
+        計算Shannon熵: H = -Σ p_i * log(p_i)
+        衡量20日收益率分布的不確定性
+        """
+        def compute_entropy(returns):
+            """計算收益率序列的熵"""
+            if len(returns) < 5:
+                return 0
+
+            # 定義區間邊界
+            bins = [-np.inf, -0.02, 0, 0.02, np.inf]
+            hist, _ = np.histogram(returns.dropna(), bins=bins)
+
+            # 計算概率
+            probs = hist / (len(returns.dropna()) + 1e-8)
+            probs = probs[probs > 0]  # 移除零概率
+
+            # Shannon 熵
+            if len(probs) == 0:
+                return 0
+            entropy = -np.sum(probs * np.log(probs + 1e-8))
+
+            return entropy
+
+        # 20日收益率序列
+        entropy_20d = self.data.groupby('sid')['daily_pct_change'].transform(
+            lambda x: x.rolling(20, min_periods=5).apply(compute_entropy, raw=False)
+        )
+
+        return entropy_20d
+
+    def _generate_advanced_stats_factors(self):
+        """高階統計族因子 - 基於統計理論"""
+        factors_dict = {}
+
+        # 峰度因子
+        factors_dict['kurtosis_20d'] = self._calculate_kurtosis()
+
+        # 偏度因子
+        factors_dict['skewness_20d'] = self._calculate_skewness()
+
+        # Hurst指數
+        factors_dict['hurst_exponent'] = self._calculate_hurst_exponent()
+
+        self._add_factors(factors_dict, 'advanced_stats')
+
+    def _calculate_kurtosis(self):
+        """
+        計算峰度（Kurtosis）: E[(X - μ)^4] / σ^4 - 3
+        高峰度 = 厚尾分布 = 極端值頻繁 = 風險高
+        """
+        from scipy.stats import kurtosis as scipy_kurtosis
+
+        def compute_kurt(returns):
+            if len(returns.dropna()) < 10:
+                return 0
+            try:
+                return scipy_kurtosis(returns.dropna(), fisher=True, nan_policy='omit')
+            except:
+                return 0
+
+        kurtosis_20d = self.data.groupby('sid')['daily_pct_change'].transform(
+            lambda x: x.rolling(20, min_periods=10).apply(compute_kurt, raw=False)
+        )
+
+        return kurtosis_20d
+
+    def _calculate_skewness(self):
+        """
+        計算偏度（Skewness）: E[(X - μ)^3] / σ^3
+        正偏度 = 上漲多 = 做空風險高
+        """
+        from scipy.stats import skew as scipy_skew
+
+        def compute_skew(returns):
+            if len(returns.dropna()) < 10:
+                return 0
+            try:
+                return scipy_skew(returns.dropna(), nan_policy='omit')
+            except:
+                return 0
+
+        skewness_20d = self.data.groupby('sid')['daily_pct_change'].transform(
+            lambda x: x.rolling(20, min_periods=10).apply(compute_skew, raw=False)
+        )
+
+        return skewness_20d
+
+    def _calculate_hurst_exponent(self):
+        """
+        計算Hurst指數: 測量時間序列的長期記憶性
+        H > 0.5 = 趨勢性 = 做空風險高
+        H < 0.5 = 均值回歸
+        """
+        def compute_hurst(prices):
+            if len(prices) < 10:
+                return 0.5
+
+            price_array = np.array(prices)
+            lags = range(2, min(20, len(price_array) // 2))
+            tau = []
+
+            for lag in lags:
+                diff = np.diff(price_array, n=lag)
+                if len(diff) > 0 and np.std(diff) > 0:
+                    tau.append(np.std(diff))
+                else:
+                    tau.append(1e-8)
+
+            tau = np.array([t if t > 0 else 1e-8 for t in tau])
+
+            if len(lags) < 2 or np.std(np.log(tau)) == 0:
+                return 0.5
+
+            try:
+                poly = np.polyfit(np.log(list(lags)), np.log(tau), 1)
+                hurst = poly[0]
+                # 限制在合理範圍
+                return np.clip(hurst, 0.0, 2.0)
+            except:
+                return 0.5
+
+        hurst_20d = self.data.groupby('sid')['close'].transform(
+            lambda x: x.rolling(20, min_periods=10).apply(compute_hurst, raw=False)
+        )
+
+        return hurst_20d
+
+    def _generate_advanced_math_factors(self):
+        """高階數學族因子 - 基於高等數學"""
+        factors_dict = {}
+
+        # 分形維度因子
+        factors_dict['fractal_dimension'] = self._calculate_fractal_dimension()
+
+        # 拉普拉斯壓力因子
+        factors_dict['laplacian_pressure'] = self._calculate_laplacian_pressure()
+
+        # 小波能量因子 (跳過因為需要外部庫)
+        # factors_dict['wavelet_energy'] = self._calculate_wavelet_energy()
+
+        self._add_factors(factors_dict, 'advanced_math')
+
+    def _calculate_fractal_dimension(self):
+        """
+        計算分形維度（Higuchi方法）
+        D 接近 1 = 平滑序列 = 趨勢強
+        D 接近 2 = 隨機序列 = 波動大
+        """
+        def higuchi_fd(prices, kmax=10):
+            N = len(prices)
+            if N < 10:
+                return 1.5
+
+            price_array = np.array(prices)
+            L = []
+
+            for k in range(1, min(kmax, N // 2)):
+                Lk = []
+                for m in range(k):
+                    Lmk = 0
+                    for i in range(1, (N - m) // k):
+                        Lmk += abs(price_array[m + i * k] - price_array[m + (i - 1) * k])
+                    if (N - m) // k > 0:
+                        Lmk = Lmk * (N - 1) / (((N - m) // k) * k)
+                    Lk.append(Lmk)
+
+                if len(Lk) > 0:
+                    L.append(np.mean(Lk))
+
+            if len(L) < 2:
+                return 1.5
+
+            L = np.array([l if l > 0 else 1e-8 for l in L])
+            x = np.array(range(1, len(L) + 1))
+
+            try:
+                poly = np.polyfit(np.log(x), np.log(L), 1)
+                fd = -poly[0]
+                return np.clip(fd, 0.5, 2.5)
+            except:
+                return 1.5
+
+        fractal_dim = self.data.groupby('sid')['close'].transform(
+            lambda x: x.rolling(20, min_periods=10).apply(higuchi_fd, raw=False)
+        )
+
+        return fractal_dim
+
+    def _calculate_laplacian_pressure(self):
+        """
+        計算拉普拉斯壓力: ∇²p = p[t+1] + p[t-1] - 2*p[t]
+        負值 = 峰值 = 反轉風險高 = 做空機會
+        """
+        # 前一日和後一日價格
+        prev_price = self.data.groupby('sid')['close'].shift(1)
+        next_price = self.data.groupby('sid')['close'].shift(-1)
+        curr_price = self.data['close']
+
+        # 拉普拉斯算子
+        laplacian = (next_price + prev_price - 2 * curr_price) / (curr_price + 1e-8)
+
+        # 5日平滑
+        laplacian_smooth = laplacian.groupby(self.data['sid']).transform(
+            lambda x: x.rolling(5, min_periods=1).mean()
+        )
+
+        return laplacian_smooth
+
+    def _generate_geometry_factors(self):
+        """幾何族因子 - 基於幾何和相空間"""
+        factors_dict = {}
+
+        # 均線壓縮率因子
+        factors_dict['ma_squeeze'] = self._calculate_ma_squeeze()
+
+        # 辛幾何籌碼面積因子
+        factors_dict['symplectic_area'] = self._calculate_symplectic_area()
+
+        self._add_factors(factors_dict, 'geometry')
+
+    def _calculate_ma_squeeze(self):
+        """
+        計算均線壓縮率: (Max(MA) - Min(MA)) / Close
+        低壓縮率 = 均線糾結 = 箭在弦上 = 容易突破 = 做空風險高
+        """
+        # 計算三條均線
+        ma20 = self.data.groupby('sid')['close'].transform(
+            lambda x: x.rolling(20, min_periods=10).mean()
+        )
+        ma50 = self.data.groupby('sid')['close'].transform(
+            lambda x: x.rolling(50, min_periods=20).mean()
+        )
+        ma200 = self.data.groupby('sid')['close'].transform(
+            lambda x: x.rolling(200, min_periods=50).mean()
+        )
+
+        # 計算最大最小值
+        max_ma = pd.concat([ma20, ma50, ma200], axis=1).max(axis=1)
+        min_ma = pd.concat([ma20, ma50, ma200], axis=1).min(axis=1)
+
+        # 壓縮率
+        squeeze = (max_ma - min_ma) / (self.data['close'] + 1e-8)
+
+        return squeeze
+
+    def _calculate_symplectic_area(self):
+        """
+        計算辛幾何籌碼面積: 鞋帶公式計算 (價格 × 成交額)
+        面積大 = 機構活動頻繁 = 波動風險高
+        """
+        # 使用收盤價 × 成交額的相空間
+        x = self.data['close'].values
+        y = self.data['turnover'].values
+
+        # 計算鞋帶公式的滾動面積 (20日窗口)
+        areas = []
+
+        for i in range(len(self.data)):
+            if i < 19:  # 前19筆數據不足20日
+                areas.append(0)
+                continue
+
+            # 取20日數據
+            x_window = x[i-19:i+1]
+            y_window = y[i-19:i+1]
+
+            # 鞋帶公式: Area = 0.5 * |Σ(x_i * y_{i+1} - x_{i+1} * y_i)|
+            area = 0
+            for j in range(len(x_window) - 1):
+                area += (x_window[j] * y_window[j+1] - x_window[j+1] * y_window[j])
+            area = abs(area) / 2
+
+            areas.append(area)
+
+        symplectic_area = pd.Series(areas, index=self.data.index)
+
+        # 標準化
+        symplectic_area_normalized = symplectic_area / (self.data['close'].values * self.data['turnover'].values + 1e-8)
+
+        return symplectic_area_normalized
