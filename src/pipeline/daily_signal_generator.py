@@ -161,7 +161,7 @@ class DailySignalPipeline:
         return factors_df
 
     def _generate_signals(self, data: pd.DataFrame, factors_df: pd.DataFrame) -> pd.DataFrame:
-        """生成交易信號"""
+        """生成交易信號（優化閾值）"""
         logger.info("Initializing signal generator...")
 
         # 使用 Exp_001 配置的最優因子
@@ -183,12 +183,20 @@ class DailySignalPipeline:
 
         signal_gen = SignalGenerator(data, factors_df)
 
+        # 優化後的閾值 (從原來的 80%, 20M 調整為 70%, 15M)
+        # 原始設定過於嚴格，導致很多交易日無信號
+        # 新設定更平衡地在質量和可用性之間取得平衡
+        combined_threshold = 70  # 從 80 降低到 70 百分位
+        turnover_threshold = 15  # 從 20M 降低到 15M
+
+        logger.info(f"Using optimized thresholds: combined_score >= {combined_threshold}%, turnover >= {turnover_threshold}M")
+
         signals_df, signal_stats = signal_gen.generate_percentile_ranking_signal(
             factor_names=top_factors,
             factor_weights=factor_weights,
-            combined_threshold=80,
+            combined_threshold=combined_threshold,
             max_positions_per_day=20,
-            turnover_threshold=20
+            turnover_threshold=turnover_threshold
         )
 
         logger.info(f"Signal statistics: {signal_stats}")

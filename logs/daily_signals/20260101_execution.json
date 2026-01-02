@@ -1,0 +1,12 @@
+{
+  "date": "2026-01-01",
+  "execution_date": "2026-01-02",
+  "timestamp": "2026-01-02T21:04:00.455779",
+  "portfolio": {
+    "max_value": 500000,
+    "total_cost": 0,
+    "available_cash": 500000,
+    "num_positions": 0
+  },
+  "positions": []
+}

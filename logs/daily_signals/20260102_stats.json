@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-01-02T22:51:37.902277",
+  "stats": {
+    "date": "2026-01-02",
+    "total_signals": 1924,
+    "final_signals": 5,
+    "base_signals": 6,
+    "high_score_signals": 746,
+    "avg_combined_score": 50.025987525987524,
+    "avg_turnover": 32.88406343999999
+  },
+  "liquidity": {
+    "total_signals": 5,
+    "passed": 3,
+    "failed": 2,
+    "compliance_rate": 60.0,
+    "avg_turnover": 32.88406343999999,
+    "min_turnover": 16.37108,
+    "max_turnover": 63.141645,
+    "below_alert": 2
+  }
+}

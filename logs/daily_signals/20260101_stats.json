@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-01-02T21:04:00.455316",
+  "stats": {
+    "date": "2026-01-01",
+    "total_signals": 0,
+    "final_signals": 0,
+    "base_signals": 0,
+    "high_score_signals": 0,
+    "avg_combined_score": NaN,
+    "avg_turnover": 0
+  },
+  "liquidity": {
+    "total_signals": 0,
+    "passed": 0,
+    "failed": 0,
+    "compliance_rate": 0
+  }
+}
