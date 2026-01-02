@@ -72,3 +72,18 @@ env/
 # 專案特定資料夾
 # 使用者指定忽略原始資料 (WHY: User requested specifically to ignore raw data)
 data/
+
+# 大型數據檔案 - 不應該在 git 中
+*.parquet
+*.parquet.gz
+*.pkl
+*.pickle
+
+# 日誌中的實驗結果（太大）
+logs/results/
+logs/**/signals.parquet
+logs/**/candidate_factors.parquet
+logs/**/factor_zoo.parquet
+
+# 本地測試數據
+*.csv.bak
