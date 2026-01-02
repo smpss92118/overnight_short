@@ -212,7 +212,7 @@ class DailySignalPipeline:
                 previous_signals['turnover'] = previous_signals['turnover_signal'].fillna(previous_signals['turnover_data'])
                 previous_signals = previous_signals.drop(columns=['turnover_signal', 'turnover_data'])
 
-        logger.info(f"Generated {len(previous_signals)} signals for {self.previous_date.date()}")
+        logger.info(f"Generated {len(previous_signals)} signals for {self.signal_date.date()}")
 
         return previous_signals
 
