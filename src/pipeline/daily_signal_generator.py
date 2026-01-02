@@ -62,7 +62,8 @@ class DailySignalPipeline:
         self.data_dir = Path("/Users/sony/ml_stock/stock/data")
         self.results_dir = project_root / "logs" / "daily_signals"
         self.target_date = target_date or datetime.now()
-        self.previous_date = self.target_date - timedelta(days=1)
+        # 生成當前交易日的信號（用於下一交易日）
+        self.signal_date = self.target_date
 
         # 資產配置參數
         self.max_portfolio_value = 500000  # 最大投資金額 50 萬
@@ -72,7 +73,7 @@ class DailySignalPipeline:
         self.results_dir.mkdir(parents=True, exist_ok=True)
 
         logger.info(f"Pipeline initialized for {self.target_date.date()}")
-        logger.info(f"Previous trading date: {self.previous_date.date()}")
+        logger.info(f"Signal date (for next trading day): {self.signal_date.date()}")
 
     def run(self) -> dict:
         """
@@ -129,22 +130,22 @@ class DailySignalPipeline:
             raise
 
     def _load_data(self) -> pd.DataFrame:
-        """加載前一日的全市場數據"""
+        """加載當日的全市場數據"""
         logger.info(f"Loading data from {self.data_dir}...")
 
-        # 加載全部數據
+        # 加載全部數據（至當日為止）
         data = prepare_backtest_data(
             str(self.data_dir),
             start_date="2023-01-01",
-            end_date=self.previous_date.strftime("%Y-%m-%d")
+            end_date=self.signal_date.strftime("%Y-%m-%d")
         )
 
-        # 篩選前一日的數據
+        # 篩選當日的數據
         data['date'] = pd.to_datetime(data['date'])
-        previous_data = data[data['date'].dt.date == self.previous_date.date()]
+        signal_date_data = data[data['date'].dt.date == self.signal_date.date()]
 
-        logger.info(f"Loaded {len(previous_data)} records for {self.previous_date.date()}")
-        logger.info(f"Unique stocks: {previous_data['sid'].nunique()}")
+        logger.info(f"Loaded {len(signal_date_data)} records for {self.signal_date.date()}")
+        logger.info(f"Unique stocks: {signal_date_data['sid'].nunique()}")
 
         return data  # 返回全部數據用於因子計算
 
@@ -192,13 +193,13 @@ class DailySignalPipeline:
 
         logger.info(f"Signal statistics: {signal_stats}")
 
-        # 篩選前一日的信號
+        # 篩選當日的信號
         signals_df['date'] = pd.to_datetime(signals_df['date'])
-        previous_signals = signals_df[signals_df['date'].dt.date == self.previous_date.date()]
+        previous_signals = signals_df[signals_df['date'].dt.date == self.signal_date.date()]
 
         # 與原始數據合併以獲得 'close' 和其他必要欄位
         data['date'] = pd.to_datetime(data['date'])
-        date_data = data[data['date'].dt.date == self.previous_date.date()][['sid', 'close', 'turnover']].drop_duplicates()
+        date_data = data[data['date'].dt.date == self.signal_date.date()][['sid', 'close', 'turnover']].drop_duplicates()
 
         if len(date_data) > 0:
             previous_signals = previous_signals.merge(date_data, on='sid', how='left', suffixes=('_signal', '_data'))
@@ -344,7 +345,7 @@ class DailySignalPipeline:
     def _compute_stats(self, signals_df: pd.DataFrame) -> dict:
         """計算信號統計"""
         stats = {
-            'date': self.previous_date.strftime("%Y-%m-%d"),
+            'date': self.signal_date.strftime("%Y-%m-%d"),
             'total_signals': len(signals_df),
             'final_signals': signals_df['final_signal'].sum(),
             'base_signals': signals_df['base_signal'].sum(),
@@ -357,7 +358,7 @@ class DailySignalPipeline:
 
     def _save_results(self, signals_df: pd.DataFrame, validation_report: dict, stats: dict, position_sizing: list, excluded_signals: list) -> dict:
         """保存結果到文件"""
-        date_str = self.previous_date.strftime("%Y%m%d")
+        date_str = self.signal_date.strftime("%Y%m%d")
 
         # 保存信號到 CSV
         signals_path = self.results_dir / f"{date_str}_signals.csv"
@@ -393,7 +394,7 @@ class DailySignalPipeline:
 
         with open(execution_path, 'w') as f:
             json.dump({
-                'date': self.previous_date.strftime("%Y-%m-%d"),
+                'date': self.signal_date.strftime("%Y-%m-%d"),
                 'execution_date': self.target_date.strftime("%Y-%m-%d"),
                 'timestamp': datetime.now().isoformat(),
                 'portfolio': {
@@ -408,7 +409,7 @@ class DailySignalPipeline:
         logger.info(f"  Portfolio: ${total_cost:,.2f} / ${self.max_portfolio_value:,.2f}")
 
         return {
-            'date': self.previous_date.strftime("%Y-%m-%d"),
+            'date': self.signal_date.strftime("%Y-%m-%d"),
             'execution_date': self.target_date.strftime("%Y-%m-%d"),
             'position_sizing': position_sizing,
             'excluded_signals': excluded_signals,
@@ -423,7 +424,7 @@ class DailySignalPipeline:
 
     def _generate_report(self, result: dict):
         """生成人類可讀的報告"""
-        date_str = self.previous_date.strftime("%Y%m%d")
+        date_str = self.signal_date.strftime("%Y%m%d")
         report_path = self.results_dir / f"{date_str}_report.txt"
 
         stats = result['stats']
