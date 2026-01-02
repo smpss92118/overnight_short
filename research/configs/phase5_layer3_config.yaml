@@ -1,0 +1,263 @@
+# Phase 5 Layer 3: Integration & Optimization
+# 整合 Layer 1 (漲停過濾) + Layer 2 (11個高階因子) 的回測配置
+
+experiment_id: phase5_layer3
+phase: 5
+layer: 3
+description: "Layer 1 + Layer 2 Integration: Limit-Up Filtering + Advanced Factors"
+
+# 實驗假設
+hypothesis: |
+  Layer 1 (漲停過濾) 可完全消除漲停風險，成本 1.7%。
+  Layer 2 (11個高階因子) 中最強的5個因子 (IC > 0.04) 可進一步改善信號品質。
+
+  通過整合兩層，可以達成：
+  1. 完全風險控制 (100% 漲停消除)
+  2. 信號品質提升 (新因子提升IC)
+  3. Sharpe > 3.0 目標
+
+  測試3種因子加權方案，以找到最優配置。
+
+# ===== LAYER 1: 漲停過濾 =====
+layer1:
+  name: "Limit-Up Risk Filtering"
+  description: "排除 momentum_is_limit_up_flag != 0 的股票"
+
+  filter_rule: "momentum_is_limit_up_flag == 0"
+  expected_cost_pct: 1.7  # 基於 Layer 1 測試結果
+
+  impact:
+    limit_up_elimination_rate: 1.0  # 100%
+    signal_loss_rate: 0.017          # 1.7%
+
+# ===== LAYER 2: 高階因子 =====
+layer2:
+  name: "Advanced Factors (Physics, Statistics, Math)"
+  description: "11個高階因子中的 Top 5"
+
+  # 所有11個已實現的因子
+  all_factors:
+    physics:
+      - force_20d (IC: +0.132)
+      - angular_momentum (IC: +0.297)
+      - entropy_20d (IC: +0.042)
+    advanced_stats:
+      - kurtosis_20d (IC: +0.065)
+      - skewness_20d (IC: +0.078)
+      - hurst_exponent (IC: -0.013)
+    advanced_math:
+      - fractal_dimension (IC: +0.020)
+      - laplacian_pressure (IC: +0.029)
+    geometry:
+      - ma_squeeze (IC: +0.034)
+      - symplectic_area (IC: -0.000)
+
+  # 選定的 Top 5 (用於主要策略)
+  top5_factors:
+    - angular_momentum       # IC: +0.2974
+    - force_20d             # IC: +0.1323
+    - skewness_20d          # IC: +0.0778
+    - kurtosis_20d          # IC: +0.0655
+    - entropy_20d           # IC: +0.0421
+
+# ===== 基礎因子 (Layer 0/Exp_001) =====
+base_factors:
+  - volume_vol_ratio_1d
+  - volume_vol_ratio_5d
+  - volume_vol_change_pct_1d
+  - turnover_turnover_ratio_5d
+  - turnover_turnover_ratio_1d
+
+# ===== 信號策略: 3 種因子加權方案 =====
+signal_strategies:
+  # 方案 A: 簡單平均 (新因子等權添加)
+  option_a_equal_addition:
+    name: "Option A: Equal Weight Addition"
+    description: |
+      基礎 5 因子 (20% each) + 新 5 因子 (10% each)
+      所有10個因子均等加權
+
+    factor_groups:
+      base_5_factors:
+        weights:
+          volume_vol_ratio_1d: 0.10
+          volume_vol_ratio_5d: 0.10
+          volume_vol_change_pct_1d: 0.10
+          turnover_turnover_ratio_5d: 0.10
+          turnover_turnover_ratio_1d: 0.10
+
+      new_5_factors:
+        weights:
+          angular_momentum: 0.10
+          force_20d: 0.10
+          skewness_20d: 0.10
+          kurtosis_20d: 0.10
+          entropy_20d: 0.10
+
+  # 方案 B: IC 加權 (按預測力加權)
+  option_b_ic_weighted:
+    name: "Option B: IC-Weighted Fusion"
+    description: |
+      基於各因子的 Information Coefficient 進行加權。
+      更強的因子 (高IC) 獲得更高權重。
+
+    factor_groups:
+      base_5_factors:
+        # 基礎因子 IC 均值約 0.1668
+        # 標準化權重: IC / (5 * avg_ic)
+        weights:
+          volume_vol_ratio_1d: 0.0851
+          volume_vol_ratio_5d: 0.0851
+          volume_vol_change_pct_1d: 0.0813
+          turnover_turnover_ratio_5d: 0.0808
+          turnover_turnover_ratio_1d: 0.0808
+
+      new_5_factors:
+        # 新因子 IC: 0.297, 0.132, 0.078, 0.065, 0.042
+        # 總 IC: 0.614 (新) vs 0.833 (基礎)
+        # 策略: 新因子貢獻 30%, 基礎因子 70%
+        weights:
+          angular_momentum: 0.1455  # 0.297 * 0.30 / 0.614
+          force_20d: 0.0646         # 0.132 * 0.30 / 0.614
+          skewness_20d: 0.0382      # 0.078 * 0.30 / 0.614
+          kurtosis_20d: 0.0319      # 0.065 * 0.30 / 0.614
+          entropy_20d: 0.0206       # 0.042 * 0.30 / 0.614
+
+  # 方案 C: 分層融合 (優先基礎因子，補充新因子)
+  option_c_hierarchical:
+    name: "Option C: Hierarchical Fusion"
+    description: |
+      70% 權重給基礎 5 因子 (驗證有效的組合)
+      30% 權重給新 5 因子 (增強信號)
+      保守但穩定的融合方式。
+
+    factor_groups:
+      base_5_factors:
+        # 70% 分配給基礎因子 (各 14%)
+        weights:
+          volume_vol_ratio_1d: 0.14
+          volume_vol_ratio_5d: 0.14
+          volume_vol_change_pct_1d: 0.14
+          turnover_turnover_ratio_5d: 0.14
+          turnover_turnover_ratio_1d: 0.14
+
+      new_5_factors:
+        # 30% 分配給新因子，按 IC 比例分配
+        # IC 總和: 0.614
+        weights:
+          angular_momentum: 0.1455  # (0.297/0.614) * 0.30
+          force_20d: 0.0646         # (0.132/0.614) * 0.30
+          skewness_20d: 0.0382      # (0.078/0.614) * 0.30
+          kurtosis_20d: 0.0319      # (0.065/0.614) * 0.30
+          entropy_20d: 0.0206       # (0.042/0.614) * 0.30
+
+# ===== 信號篩選參數 =====
+signal_thresholds:
+  # 生產環境優化後的值 (見今日修復)
+  production:
+    combined_percentile: 70
+    turnover_min: 15
+
+  # 回測測試的範圍
+  backtest_ranges:
+    combined_percentile: [65, 70, 75, 80]  # 測試4個閾值
+    turnover_min: [12, 15, 20]             # 測試3個成交額閾值
+
+  max_positions_per_day: 20
+
+# ===== 回測參數 =====
+backtest_params:
+  # 分階段回測
+  train_period:
+    start: "2023-01-01"
+    end: "2023-12-31"
+    description: "第一年訓練數據"
+
+  test_period_1:
+    start: "2024-01-01"
+    end: "2024-12-31"
+    description: "第二年測試數據 (Walk-Forward 第1步)"
+
+  test_period_2:
+    start: "2025-01-01"
+    end: "2025-12-31"
+    description: "第三年驗證數據 (样本外驗證)"
+
+  # 成本假設
+  transaction_cost_pct: 0.002  # 0.2% (進出各 0.1%)
+  limit_up_impact: 0.017       # 漲停過濾的成本
+
+# ===== 成功標準 =====
+success_criteria:
+  # 目標指標
+  sharpe_ratio: "> 3.0"                    # 主要目標
+  annualized_return: "> 100%"              # 100%+ 年化
+  max_drawdown: "< -15%"                   # 控制回撤
+  win_rate: "> 45%"                        # 高勝率
+
+  # 樣本外驗證 (2024 & 2025)
+  test_sharpe_2024: "> 2.8"                # 2024年 Sharpe
+  test_sharpe_2025: "> 2.5"                # 2025年 Sharpe (样本外)
+
+  # 相對 Exp_001 的改進
+  vs_exp001:
+    sharpe_improvement: "> 0.05"           # Sharpe 提升 > 0.05
+    return_improvement: "> 5pp"            # 年化 > 5%
+
+# ===== 失敗標準 =====
+failure_criteria:
+  - "Sharpe < 2.5 in backtest"
+  - "2024 Sharpe < 2.0 (Walk-Forward 失敗)"
+  - "2025 Sharpe < 1.5 (样本外嚴重惡化)"
+  - "最大回撤 > -25%"
+  - "勝率 < 40%"
+
+# ===== 預期改進 =====
+expected_improvements:
+  conservative_estimate:
+    sharpe_change: "+4%"  # 3.02 → 3.15
+    return_change: "+9pp"
+    drawdown_improvement: "-2pp"
+
+  optimistic_estimate:
+    sharpe_change: "+11%"  # 3.02 → 3.35
+    return_change: "+19pp"
+    drawdown_improvement: "-4.5pp"
+
+# ===== 輸出設定 =====
+output:
+  base_dir: "logs/results/phase5_layer3"
+
+  subdirs:
+    strategy_a: "strategy_a_equal_addition"
+    strategy_b: "strategy_b_ic_weighted"
+    strategy_c: "strategy_c_hierarchical"
+    combined: "combined_analysis"
+
+  files:
+    metrics: "metrics.json"
+    trades: "trades.parquet"
+    signals: "signals.parquet"
+    daily_returns: "daily_returns.parquet"
+    comparison: "strategy_comparison.json"
+    report: "layer3_report.txt"
+
+# ===== 備註 =====
+notes: |
+  Phase 5 Layer 3 是整合研究的最後階段。
+
+  關鍵決策點：
+  1. 3 種因子加權方案中哪個最優？
+  2. 信號閾值的最佳組合是什麼？
+  3. 新因子能否在樣本外數據上維持有效性？
+  4. Layer 1 + Layer 2 是否能實現 Sharpe > 3.0？
+
+  執行計劃：
+  - 2026-01-02: 實施 3 種加權方案，進行 Walk-Forward 回測
+  - 2026-01-03: 分析結果，確定最優配置
+  - 2026-01-04: 更新生產管道配置
+
+  關鍵檔案：
+  - research/scripts/phase5_layer3_backtest.py (回測執行器)
+  - research/scripts/factor_fusion_analysis.py (因子分析)
+  - src/pipeline/daily_signal_generator.py (生產部署)
