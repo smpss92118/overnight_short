@@ -1,0 +1,224 @@
+# ===== Exp_001: Top 5 Factor Combined Signal =====
+# 約束條件完整記錄
+#
+# 實驗目標：驗證 5 個高 IC 因子 (volume 和 turnover 比率) 的做空策略
+
+experiment_id: exp_001
+version: "2.0_with_constraints"  # 新版本加入資本限制
+
+# ===== 策略參數（不變） =====
+strategy:
+  name: "Top 5 Factor Combined Signal"
+  type: "percentile_ranking"
+
+  factors:
+    - volume_vol_ratio_1d          # IC: 0.1705
+    - volume_vol_ratio_5d          # IC: 0.1705
+    - volume_vol_change_pct_1d     # IC: 0.1629
+    - turnover_turnover_ratio_5d   # IC: 0.1617
+    - turnover_turnover_ratio_1d   # IC: 0.1617
+
+  factor_weights:
+    volume_vol_ratio_1d: 0.20
+    volume_vol_ratio_5d: 0.20
+    volume_vol_change_pct_1d: 0.20
+    turnover_turnover_ratio_5d: 0.20
+    turnover_turnover_ratio_1d: 0.20
+
+  signal_threshold: 80  # 百分位 >= 80
+  max_positions_per_day: 20
+
+  description: |
+    1. 計算 5 個因子的百分位排名
+    2. 取均等加權平均
+    3. 選擇 >= 80 百分位的股票做空
+    4. 每日最多 20 檔位置
+
+# ===== 約束條件（新增） =====
+constraints:
+
+  # 1. 資本約束
+  capital:
+    scenarios:
+      - name: "50萬本金"
+        amount: 500000
+        description: "最小規模"
+
+      - name: "80萬本金"
+        amount: 800000
+        description: "中小規模"
+
+      - name: "100萬本金"
+        amount: 1000000
+        description: "標準規模"
+
+      - name: "200萬本金"
+        amount: 2000000
+        description: "大規模"
+
+    use_compounding: false
+    description: "資本固定，不複利。利潤不重新投入"
+
+  # 2. 最小購買單位
+  position_size:
+    min_size_shares: 1000
+    description: "1張 = 1000股，台灣交易所規則"
+    implication: |
+      - 股價 50元：最多可開 (本金)/(50*1000) 個部位
+      - 100萬本金：最多 20 部位
+      - 200萬本金：最多 40 部位
+
+  # 3. 交易成本
+  costs:
+    commission_entry_pct: 0.001      # 0.1%
+    commission_exit_pct: 0.001       # 0.1%
+    tax_pct: 0.0
+    slippage_pct: 0.0
+    total_pct: 0.002                 # 0.2%
+
+    description: |
+      - 做空進場 = 借股票賣出 (收 0.1% 佣金)
+      - 做空出場 = 買股票還股 (付 0.1% 佣金)
+      - 台灣做空無交易稅
+      - 假設無滑點
+
+  # 4. 流動性過濾
+  liquidity:
+    min_turnover_CNY: 20000000  # 2000 萬
+    description: |
+      - 每日成交額必須 > 2000 萬
+      - 確保能夠執行做空和平倉
+      - 避免買不到借股或賣不出去
+
+  # 5. T+1 執行
+  execution:
+    type: "T+1"
+    entry_timing: "next_day_open"
+    exit_timing: "same_day_close"
+    holding_period: "1 day (normally)"
+    description: |
+      - T日信號 → T+1日開盤做空（開盤價進場）
+      - T+1日收盤平倉（收盤價出場）
+      - 若T+1日漲停 → T+2日收盤平倉
+
+  # 6. 漲停延遲
+  limit_up:
+    threshold: 0.097              # 9.7%
+    behavior: "delay_to_next_close"
+    description: |
+      - 若T+1日漲幅 >= 9.7%，無法當日平倉
+      - 延遲到T+2日收盤以收盤價平倉
+      - 可能導致部位持有 2-3 天
+
+# ===== 回測參數（原始） =====
+backtest_params:
+  train_start: "2023-01-01"
+  train_end: "2024-12-31"
+  test_start: "2025-01-01"
+  test_end: "2025-12-31"
+
+  full_period_start: "2023-01-03"
+  full_period_end: "2025-12-31"
+
+  description: |
+    - 訓練期：2023-2024 (計算 IC)
+    - 測試期：2025 (樣本外驗證)
+    - 完整期：2023-2025 (整體績效)
+
+# ===== 成功標準 =====
+success_criteria:
+  p0_required:
+    - "交易筆數 > 50"
+    - "勝率 > 48%"
+    - "Sharpe > 0"
+
+  p1_expected:
+    - "年化報酬 > 50%"
+    - "Sharpe > 1.5"
+    - "最大回撤 < -40%"
+
+  p2_ideal:
+    - "年化報酬 > 100%"
+    - "Sharpe > 3.0"
+    - "勝率 > 50%"
+
+# ===== 預期結果（舊系統，無資本限制） =====
+legacy_results:
+  description: "這是舊系統的結果，沒考慮資本限制"
+
+  metrics:
+    num_trades: 199
+    win_rate: 54.77
+    annualized_return: 101.0
+    annualized_volatility: 34.49
+    sharpe_ratio: 3.023
+    sortino_ratio: 5.276
+    max_drawdown: -16.5
+    cumulative_return: 151.3
+
+  notes: |
+    - 這個結果假設能無限制地建立位置
+    - 沒有考慮：
+      1. 最小購買單位 (1000股)
+      2. 資本上限（無法同時開 20+ 部位）
+      3. 股價變化導致的部位數量限制
+    - 新版本應該會看到不同的結果
+
+# ===== 新版回測計劃 =====
+new_backtest_plan:
+  description: "重新運行 Exp_001 使用資本約束"
+
+  steps:
+    - "加載完整 2023-2025 數據"
+    - "計算 5 個因子"
+    - "生成信號（同舊版本）"
+    - "對每個資本規模 (50/80/100/200萬) 執行回測"
+    - "每次回測應用約束（最小購買單位、資本上限、不複利邏輯）"
+    - "輸出 4 組績效結果"
+    - "比較 4 個場景的差異"
+
+  expected_findings: |
+    - 資本規模越大，能同時開的部位越多
+    - 年化報酬應隨資本線性增長（理想情況）
+    - 實際可能非線性（因為成交額過濾）
+    - 200萬場景可能無法開滿 20 部位（某些股票股價太高）
+
+# ===== 診斷指標 =====
+diagnostics_to_track:
+  per_day:
+    - 信號數
+    - 實際開倉數（受資本限制）
+    - 平均股價
+    - 平均部位金額
+    - 已用資本占比
+
+  overall:
+    - 平均每日持倉數
+    - 最大同時持倉數
+    - 平均持倉天數（考慮漲停延遲）
+    - 漲停延遲發生次數
+    - 無法開倉的信號數（因資本不足）
+
+# ===== 重要備註 =====
+important_notes: |
+  1. 不複利的含義：
+     - Exp_001 賺 10萬 → 本金仍是 100萬
+     - 不是 110萬（複利）
+     - 日後績效基於固定 100萬本金，不會因為賺錢而增加本金
+
+  2. 部位數的動態計算：
+     - 假設本金 100萬，信號 20 個股票
+     - 如果 20 個股票平均股價 100元
+     - 每個需要 100*1000 = 10萬
+     - 總共需要 200萬 > 本金 100萬
+     - 只能開 10 個部位
+
+  3. 舊結果與新結果的差異：
+     - 舊結果：假設能開所有信號的位置
+     - 新結果：受限於資本和股價
+     - 新結果預期更保守（部位數更少，年化更低）
+
+  4. 這才是真實交易的樣子
+     - 有限資本必須謹慎分配
+     - 不能同時開無限多個位置
+     - 股價波動會影響能開的位置數

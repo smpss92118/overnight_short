@@ -71,7 +71,7 @@ base_factors:
 # ===== 信號策略: 3 種因子加權方案 =====
 signal_strategies:
   # 方案 A: 簡單平均 (新因子等權添加)
-  option_a_equal_addition:
+  strategy_a:
     name: "Option A: Equal Weight Addition"
     description: |
       基礎 5 因子 (20% each) + 新 5 因子 (10% each)
@@ -88,14 +88,14 @@ signal_strategies:
 
       new_5_factors:
         weights:
-          angular_momentum: 0.10
-          force_20d: 0.10
-          skewness_20d: 0.10
-          kurtosis_20d: 0.10
-          entropy_20d: 0.10
+          physics_angular_momentum: 0.06
+          advanced_stats_skewness_20d: 0.06
+          advanced_stats_kurtosis_20d: 0.06
+          geometry_ma_squeeze: 0.06
+          advanced_math_hurst_exponent: 0.06
 
   # 方案 B: IC 加權 (按預測力加權)
-  option_b_ic_weighted:
+  strategy_b:
     name: "Option B: IC-Weighted Fusion"
     description: |
       基於各因子的 Information Coefficient 進行加權。
@@ -117,14 +117,14 @@ signal_strategies:
         # 總 IC: 0.614 (新) vs 0.833 (基礎)
         # 策略: 新因子貢獻 30%, 基礎因子 70%
         weights:
-          angular_momentum: 0.1455  # 0.297 * 0.30 / 0.614
-          force_20d: 0.0646         # 0.132 * 0.30 / 0.614
-          skewness_20d: 0.0382      # 0.078 * 0.30 / 0.614
-          kurtosis_20d: 0.0319      # 0.065 * 0.30 / 0.614
-          entropy_20d: 0.0206       # 0.042 * 0.30 / 0.614
+          physics_angular_momentum: 0.0728  # 0.297 * 0.30 / 0.614 (最強新因子)
+          advanced_stats_skewness_20d: 0.0191      # 0.078 * 0.30 / 0.614
+          advanced_stats_kurtosis_20d: 0.0160      # 0.065 * 0.30 / 0.614
+          geometry_ma_squeeze: 0.0191      # 馬擠壓 (額外)
+          advanced_math_hurst_exponent: 0.0103       # Hurst 指數
 
   # 方案 C: 分層融合 (優先基礎因子，補充新因子)
-  option_c_hierarchical:
+  strategy_c:
     name: "Option C: Hierarchical Fusion"
     description: |
       70% 權重給基礎 5 因子 (驗證有效的組合)
@@ -145,17 +145,17 @@ signal_strategies:
         # 30% 分配給新因子，按 IC 比例分配
         # IC 總和: 0.614
         weights:
-          angular_momentum: 0.1455  # (0.297/0.614) * 0.30
-          force_20d: 0.0646         # (0.132/0.614) * 0.30
-          skewness_20d: 0.0382      # (0.078/0.614) * 0.30
-          kurtosis_20d: 0.0319      # (0.065/0.614) * 0.30
-          entropy_20d: 0.0206       # (0.042/0.614) * 0.30
+          physics_angular_momentum: 0.0728  # (0.297/0.614) * 0.30 最強新因子
+          advanced_stats_skewness_20d: 0.0191      # (0.078/0.614) * 0.30
+          advanced_stats_kurtosis_20d: 0.0160      # (0.065/0.614) * 0.30
+          geometry_ma_squeeze: 0.0191      # 馬擠壓
+          advanced_math_hurst_exponent: 0.0103       # Hurst 指數
 
 # ===== 信號篩選參數 =====
 signal_thresholds:
   # 生產環境優化後的值 (見今日修復)
   production:
-    combined_percentile: 70
+    combined_percentile: 50  # 降低到 50% 避免信號過少
     turnover_min: 15
 
   # 回測測試的範圍

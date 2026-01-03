@@ -66,8 +66,14 @@ class SignalGenerator:
             # 均等加權
             factor_weights = {f: 1.0 / len(factor_names) for f in factor_names}
 
+        # 重要：歸一化權重以確保combined_score始終在 0-100 範圍內
+        weight_sum = sum(factor_weights.values())
+        if weight_sum > 0 and abs(weight_sum - 1.0) > 1e-6:  # 如果權重不和為 1.0
+            logger.info(f"Normalizing weights: sum was {weight_sum}, normalizing to 1.0")
+            factor_weights = {k: v / weight_sum for k, v in factor_weights.items()}
+
         logger.info(f"Generating percentile ranking signal with factors: {factor_names}")
-        logger.info(f"Weights: {factor_weights}")
+        logger.info(f"Weights (normalized): {factor_weights}")
         logger.info(f"Threshold: {combined_threshold} percentile")
 
         # 檢查因子是否存在

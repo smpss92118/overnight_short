@@ -776,3 +776,36 @@ AttributeError: 'DailySignalPipeline' object has no attribute 'previous_date'
 2026-01-02 22:51:37,904 - __main__ - INFO - ===========================================================================
 2026-01-02 22:51:37,904 - __main__ - INFO - ✅ Daily signal generation completed successfully!
 2026-01-02 22:51:37,904 - __main__ - INFO - ===========================================================================
+2026-01-02 23:02:35,629 - analysis.factor_engine - INFO - Added 3 advanced_stats factors
+2026-01-02 23:05:08,441 - analysis.factor_engine - INFO - Added 2 advanced_math factors
+2026-01-02 23:05:17,526 - analysis.factor_engine - INFO - Added 2 geometry factors
+2026-01-02 23:05:18,006 - analysis.factor_engine - INFO - Generated 62 factors (excluding sid, name, date, close, is_limit_up)
+2026-01-02 23:05:18,006 - __main__ - INFO - Computed 67 factors
+2026-01-02 23:05:18,023 - __main__ - INFO - Step 3: Generating signals...
+2026-01-02 23:05:18,023 - __main__ - INFO - Initializing signal generator...
+2026-01-02 23:05:24,636 - strategy.signal_generator - INFO - SignalGenerator initialized with 1537313 records
+2026-01-02 23:05:24,640 - __main__ - INFO - Using optimized thresholds: combined_score >= 70%, turnover >= 15M
+2026-01-02 23:05:24,640 - strategy.signal_generator - INFO - Generating percentile ranking signal with factors: ['volume_vol_ratio_1d', 'volume_vol_ratio_5d', 'volume_vol_change_pct_1d', 'turnover_turnover_ratio_5d', 'turnover_turnover_ratio_1d']
+2026-01-02 23:05:24,640 - strategy.signal_generator - INFO - Weights: {'volume_vol_ratio_1d': 0.2, 'volume_vol_ratio_5d': 0.2, 'volume_vol_change_pct_1d': 0.2, 'turnover_turnover_ratio_5d': 0.2, 'turnover_turnover_ratio_1d': 0.2}
+2026-01-02 23:05:24,640 - strategy.signal_generator - INFO - Threshold: 70 percentile
+2026-01-02 23:05:25,880 - strategy.signal_generator - INFO - Signal generation complete. Stats: {'total_records': 1537313, 'base_signals': 1306, 'final_signals': 630, 'avg_signals_per_day': 0.8689655172413793, 'high_score_signals': 433400, 'avg_combined_score': 50.23116951302805, 'median_combined_score': 49.76957800653267}
+2026-01-02 23:05:25,881 - __main__ - INFO - Signal statistics: {'total_records': 1537313, 'base_signals': 1306, 'final_signals': 630, 'avg_signals_per_day': 0.8689655172413793, 'high_score_signals': 433400, 'avg_combined_score': 50.23116951302805, 'median_combined_score': 49.76957800653267}
+2026-01-02 23:05:26,297 - __main__ - INFO - Generated 1924 signals for 2026-01-02
+2026-01-02 23:05:26,383 - __main__ - INFO - Step 4: Validating liquidity...
+2026-01-02 23:05:26,384 - __main__ - INFO - Liquidity validation: 1/3 passed
+2026-01-02 23:05:26,384 - __main__ - WARNING - ⚠️  2 signals below minimum liquidity
+2026-01-02 23:05:26,384 - __main__ - INFO - Step 5: Computing statistics...
+2026-01-02 23:05:26,384 - __main__ - INFO - Step 5.5: Calculating position sizing...
+2026-01-02 23:05:26,385 - __main__ - WARNING - 信號 2454 被剔除: 預算不足: 需要 $1,470,000, 剩餘 $210,000, 單張成本 $1,470,000
+2026-01-02 23:05:26,385 - __main__ - WARNING - 信號 2330 被剔除: 預算不足: 需要 $1,585,000, 剩餘 $210,000, 單張成本 $1,585,000
+2026-01-02 23:05:26,385 - __main__ - INFO - Position sizing: 1 positions, Total cost: $290,000.00, Excluded: 2
+2026-01-02 23:05:26,385 - __main__ - INFO - Step 6: Saving results...
+2026-01-02 23:05:26,484 - __main__ - INFO - ✓ Saved signals to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20260102_signals.csv
+2026-01-02 23:05:26,486 - __main__ - INFO - ✓ Saved stats to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20260102_stats.json
+2026-01-02 23:05:26,486 - __main__ - INFO - ✓ Saved execution plan to /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20260102_execution.json
+2026-01-02 23:05:26,486 - __main__ - INFO -   Portfolio: $290,000.00 / $500,000.00
+2026-01-02 23:05:26,487 - __main__ - INFO - Step 7: Generating report...
+2026-01-02 23:05:26,487 - __main__ - INFO - ✓ Generated report: /Users/sony/ml_stock/dilsy_short/overnight/logs/daily_signals/20260102_report.txt
+2026-01-02 23:05:26,487 - __main__ - INFO - ===========================================================================
+2026-01-02 23:05:26,487 - __main__ - INFO - ✅ Daily signal generation completed successfully!
+2026-01-02 23:05:26,487 - __main__ - INFO - ===========================================================================

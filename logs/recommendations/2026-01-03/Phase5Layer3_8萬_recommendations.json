@@ -1,0 +1,29 @@
+{
+  "date": "2026-01-03",
+  "version": "Phase5Layer3_8萬",
+  "recommendations": [
+    {
+      "stock_id": "2330",
+      "stock_name": "台積電",
+      "price": 1585.0,
+      "combined_score": 72.1108619152277,
+      "combined_score_percentile": 72.1108619152277,
+      "volume": 39837,
+      "turnover_CNY_M": 63.141645,
+      "max_position_shares": 0,
+      "estimated_capital_required": 0.0,
+      "strategy": "Phase5Layer3_8萬",
+      "date": "2026-01-02 00:00:00"
+    }
+  ],
+  "stats": {
+    "total_records": 376950,
+    "base_signals": "301",
+    "final_signals": "223",
+    "avg_signals_per_day": 1.2965116279069768,
+    "high_score_signals": "161016",
+    "avg_combined_score": 50.19493592852461,
+    "median_combined_score": 49.29945472713727
+  },
+  "capital": 800000
+}

@@ -53,7 +53,7 @@ logger.info(f"Src path: {src_path}")
 
 from backtest import Backtester, create_default_cost_model
 from utils import DataLoader, prepare_backtest_data
-from analysis.factor_engine import FactorEngine
+from analysis.factor_engine_polars import PolarsFactorEngine
 from strategy.signal_generator import SignalGenerator
 
 
@@ -98,9 +98,9 @@ class Phase5Layer3Backtester:
         logger.info(f"✓ 已加載: {len(data)} 筆記錄, {data['sid'].nunique()} 支股票")
         logger.info(f"  日期範圍: {data['date'].min().date()} to {data['date'].max().date()}")
 
-        # 生成所有因子 (一次性)
-        logger.info("\n【Step 2】計算所有因子...")
-        factor_engine = FactorEngine(data)
+        # 生成所有因子 (一次性) - 使用 Polars 優化版本
+        logger.info("\n【Step 2】計算所有因子 (Polars 優化)...")
+        factor_engine = PolarsFactorEngine(data)
         factors_df = factor_engine.generate_all_factors()
         logger.info(f"✓ 因子計算完成: {factors_df.shape[1]} 個因子")
 
@@ -108,9 +108,9 @@ class Phase5Layer3Backtester:
         results = {}
 
         strategies = [
-            ('option_a_equal_addition', '方案 A: 均等加權'),
-            ('option_b_ic_weighted', '方案 B: IC加權'),
-            ('option_c_hierarchical', '方案 C: 分層融合'),
+            ('strategy_a', '方案 A: 均等加權'),
+            ('strategy_b', '方案 B: IC加權'),
+            ('strategy_c', '方案 C: 分層融合'),
         ]
 
         for strategy_key, strategy_name in strategies:

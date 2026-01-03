@@ -1,0 +1,30 @@
+2026-01-03 00:05:44,525 - __main__ - INFO - Project root: /Users/sony/ml_stock/dilsy_short/overnight
+2026-01-03 00:05:44,525 - __main__ - INFO - Src path: /Users/sony/ml_stock/dilsy_short/overnight/src
+2026-01-03 00:05:45,628 - __main__ - INFO - Configuration loaded: phase5_layer3
+2026-01-03 00:05:45,628 - __main__ - INFO - ================================================================================
+2026-01-03 00:05:45,628 - __main__ - INFO - Phase 5 Layer 3: Integration & Optimization
+2026-01-03 00:05:45,628 - __main__ - INFO - ================================================================================
+2026-01-03 00:05:45,628 - __main__ - INFO - 
+【Step 1】加載數據...
+2026-01-03 00:05:45,628 - utils.data_loader - INFO - Loading parquet files from /Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet
+2026-01-03 00:05:47,308 - utils.data_loader - INFO - Loaded 1535389 records from 725 files
+2026-01-03 00:05:47,310 - utils.data_loader - INFO - Date range: 2023-01-03 to 2025-12-31
+2026-01-03 00:05:47,335 - utils.data_loader - INFO - Unique stocks: 2294
+2026-01-03 00:05:47,431 - utils.data_loader - INFO - Data quality report: {'null_values': {'open': 169}, 'extreme_moves': '670 records with >20% intraday move', 'limit_up_count': 6414, 'limit_down_count': 2281}
+2026-01-03 00:05:47,527 - utils.data_loader - INFO - Prepared backtest data with shape (1535389, 13)
+2026-01-03 00:05:47,529 - utils.data_loader - INFO - Turnover range: 0.00M - 130.12M
+2026-01-03 00:05:47,553 - __main__ - INFO - ✓ 已加載: 1535389 筆記錄, 2294 支股票
+2026-01-03 00:05:47,554 - __main__ - INFO -   日期範圍: 2023-01-03 to 2025-12-31
+2026-01-03 00:05:47,554 - __main__ - INFO - 
+【Step 2】計算所有因子...
+2026-01-03 00:05:47,865 - analysis.factor_engine - INFO - FactorEngine initialized with 1535389 records
+2026-01-03 00:05:47,865 - analysis.factor_engine - INFO - Generating all candidate factors...
+2026-01-03 00:05:50,197 - analysis.factor_engine - INFO - Added 9 volume factors
+2026-01-03 00:05:51,140 - analysis.factor_engine - INFO - Added 10 turnover factors
+2026-01-03 00:05:51,608 - analysis.factor_engine - INFO - Added 7 volatility factors
+/Users/sony/ml_stock/dilsy_short/overnight/src/analysis/factor_engine.py:198: FutureWarning: The default fill_method='ffill' in SeriesGroupBy.pct_change is deprecated and will be removed in a future version. Either fill in any non-leading NA values prior to calling pct_change or specify 'fill_method=None' to not fill NA values.
+  self.data['pct_change_position'] = self.data.groupby('sid')['close_position'].pct_change()
+2026-01-03 00:05:52,208 - analysis.factor_engine - INFO - Added 10 price_position factors
+2026-01-03 00:05:52,919 - analysis.factor_engine - INFO - Added 6 momentum factors
+2026-01-03 00:05:55,032 - analysis.factor_engine - INFO - Added 5 ranking factors
+2026-01-03 00:05:58,111 - analysis.factor_engine - INFO - Added 5 hybrid factors

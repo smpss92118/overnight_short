@@ -1,0 +1,7 @@
+Factor,IC,Expected_IC
+physics_angular_momentum,0.31438274473606903,0.314
+physics_force_20d,0.12295328517760065,0.123
+advanced_stats_skewness_20d,0.0758173461181038,0.076
+advanced_stats_kurtosis_20d,0.058613863401512555,0.059
+physics_entropy_20d,0.04294252803381004,0.043
+geometry_ma_squeeze,0.03354068007979262,0.034

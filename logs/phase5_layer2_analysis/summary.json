@@ -1,0 +1,11 @@
+{
+  "execution_time": "0:06:34.601695",
+  "data_records": 517886,
+  "total_factors": 62,
+  "new_factors": 10,
+  "new_factors_ic_mean": 0.0703418365177338,
+  "new_factors_ic_max": 0.31438274473606903,
+  "existing_factors_ic_mean": 0.09924644660572701,
+  "existing_factors_ic_max": 1.0,
+  "high_quality_new_factors": 4
+}
