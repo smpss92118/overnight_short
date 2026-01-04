@@ -39,13 +39,15 @@ phase5:
     transaction_cost_pct: 0.002
     limit_up_delay_enabled: true
   signals:
-    bottom_percentile: 20
+    bottom_percentile: 15
     min_turnover_millions: 10
     exclude_limit_up: true
   scoring:
     score_adjustments:
       - factor: momentum_momentum_5d
         weight: 0.15
+      - factor: ranking_gap_percentile
+        weight: 0.03
   signal_direction:
     side: top
   portfolio:

@@ -1,0 +1,78 @@
+{
+  "start_date": "2024-10-04",
+  "end_date": "2026-01-02",
+  "config": {
+    "data_dir": "/Users/sony/ml_stock/stock/data",
+    "disposition_dir": "/Users/sony/ml_stock/stock/data/raw/disposition",
+    "lookback_calendar_days": 900,
+    "sid_regex": "^[1-9][0-9]{3}$",
+    "disposition_filter_enabled": true,
+    "factor_names": [
+      "hybrid_turnover_volatility_interaction",
+      "price_position_gap_log",
+      "price_position_gap_abs",
+      "volatility_volatility_parkinson",
+      "volatility_volatility_intraday",
+      "volatility_volatility_intraday_log",
+      "volatility_volatility_rank_cross_section",
+      "ranking_volatility_percentile",
+      "volatility_volatility_5d",
+      "momentum_momentum_5d",
+      "hybrid_turnover_momentum_interaction",
+      "price_position_gap",
+      "ranking_gap_percentile",
+      "momentum_momentum_1d",
+      "ranking_momentum_rank_cross_section"
+    ],
+    "train_window_days": 180,
+    "min_ic_samples": 30,
+    "use_absolute_ic": false,
+    "ic_top_n": 0,
+    "ic_min_abs": 0.0,
+    "factor_cache_dir": "logs/factor_cache",
+    "factor_cache_lookback_days": 60,
+    "transaction_cost_pct": 0.002,
+    "limit_up_delay_enabled": true,
+    "ic_target": "short_return",
+    "ic_update_frequency_days": 20,
+    "bottom_percentile": 15.0,
+    "signal_side": "top",
+    "min_turnover_millions": 10.0,
+    "exclude_limit_up": true,
+    "selected_rank_pct_min": null,
+    "selected_rank_pct_max": null,
+    "delay_risk_filters": [],
+    "score_adjustments": [
+      {
+        "factor": "momentum_momentum_5d",
+        "weight": 0.15
+      },
+      {
+        "factor": "ranking_gap_percentile",
+        "weight": 0.03
+      }
+    ],
+    "max_portfolio_value": 500000.0,
+    "max_position_value": 500000.0,
+    "shares_per_position": 1000,
+    "capital_mode": "total_capital",
+    "results_dir": "logs/daily_signals",
+    "report_encoding": "utf-8"
+  },
+  "summary": {
+    "total_signals": 44846,
+    "total_trades": 1041,
+    "win_rate_pct": 56.099903938520654,
+    "total_pnl_pct": 187.22476000000324,
+    "total_pnl_amount": 936123.8000000162,
+    "total_cost_amount": 145320870.0,
+    "annual_return_pct": 155.19947210526584,
+    "sharpe_ratio": 2.6173550137398225,
+    "max_drawdown_pct": -37.81023999999984,
+    "avg_daily_trades": 3.424342105263158,
+    "avg_daily_signals": 147.51973684210526,
+    "avg_trade_return_pct": 0.4412467995380923,
+    "limit_up_delay_trades": 42,
+    "limit_up_delay_rate_pct": 4.034582132564841
+  }
+}
