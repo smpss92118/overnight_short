@@ -13,6 +13,7 @@ Phase 5 為動態 IC 權重做空策略，透過 56 因子每天重新評估預�
 ## 3. 因子與權重
 - 因子清單定義於 `config/phase5_runtime.yaml`
 - 權重為每日動態 IC（非固定權重）
+- 可選 IC 門檻：`ic_weighting.top_n` / `ic_weighting.min_abs`
 
 ## 4. 風險控制
 - 流動性門檻：`min_turnover_millions = 10`
@@ -40,8 +41,19 @@ python src/pipeline/phase5_backtest.py --start-date 2025-01-02 --end-date 2025-1
 - `logs/backtests/YYYY-YYYY/phase5_backtest_summary_YYYYMMDD_YYYYMMDD.json`
 - `logs/backtests/YYYY-YYYY/phase5_backtest_daily_YYYYMMDD_YYYYMMDD.csv`
 
+回測摘要指標（summary 內）：
+- 總報酬 (`total_pnl_pct`)
+- 總報酬金額 (`total_pnl_amount`)
+- 年化報酬 (`annual_return_pct`)
+- Sharpe (`sharpe_ratio`)
+- 勝率 (`win_rate_pct`)
+- 遇到漲停機率 (`limit_up_delay_rate_pct`)
+- Max Drawdown (`max_drawdown_pct`)
+- 每日平均有效交易訊號 (`avg_daily_trades`)
+- 交易平均獲利 (`avg_trade_return_pct`)
+
 ## 7. 既有回測結果位置
 - 舊版/研究回測結果已移入 `archive/`，若需查看：
   - `archive/root/`：階段性總結
   - `archive/research/`：研究回測腳本與輸出
-- 現行回測成果仍保留於 `logs/results/`（若你想保留或整理，我可另行彙整）
+- 現行回測成果保留於 `logs/backtests/`（若你想保留或整理，我可另行彙整）

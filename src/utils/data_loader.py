@@ -155,8 +155,8 @@ def prepare_backtest_data(data_dir: str, start_date: str, end_date: str) -> pd.D
     # 驗證數據品質
     quality = loader.validate_data_quality(df)
 
-    # 計算成交值（百萬元）
-    df['turnover'] = (df['volume'] * df['close']) / 1_000_000
+    # 計算成交值（百萬元）；volume 為「張」（1000股）
+    df['turnover'] = (df['volume'] * 1_000 * df['close']) / 1_000_000
 
     # 計算漲停標記 (≥ 9.7%)
     df['pct_change'] = (df['close'] - df['open']) / df['open']

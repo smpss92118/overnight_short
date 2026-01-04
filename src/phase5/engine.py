@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from analysis.factor_engine_polars import PolarsFactorEngine
+from utils.short_returns import compute_short_returns
 from utils.data_loader import prepare_backtest_data
 from phase5.config import Phase5Config
 
@@ -26,6 +27,7 @@ class Phase5SignalEngine:
         self.results_dir.mkdir(parents=True, exist_ok=True)
         self.cache_dir = project_root / config.factor_cache_dir
         self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self._disposition_cache: Dict[pd.Timestamp, set] = {}
 
     def run(self, target_date: datetime) -> Dict:
         logger.info("=" * 80)
@@ -41,7 +43,10 @@ class Phase5SignalEngine:
         if not factor_cols:
             raise ValueError("No configured factors available in factor data")
 
-        weights = self._calculate_ic_weights(data, factors_df, factor_cols, target_date)
+        weight_date = self._resolve_weight_date(data, target_date)
+        if weight_date.date() != target_date.date():
+            logger.info("Using IC weights from %s for %s", weight_date.date(), target_date.date())
+        weights = self._calculate_ic_weights(data, factors_df, factor_cols, weight_date)
         signals_df = self._generate_signals(data, factors_df, factor_cols, weights, target_date)
         stats = self._compute_stats(signals_df, target_date)
         position_sizing, excluded_signals = self._calculate_position_sizing(signals_df)
@@ -117,6 +122,19 @@ class Phase5SignalEngine:
         factors_df['date'] = pd.to_datetime(factors_df['date'])
         return factors_df
 
+    def _resolve_weight_date(self, data: pd.DataFrame, target_date: datetime) -> pd.Timestamp:
+        if self.config.ic_update_frequency_days <= 1:
+            return pd.Timestamp(target_date.date())
+
+        data_dates = sorted(pd.to_datetime(data['date']).unique())
+        target_ts = pd.Timestamp(target_date.date())
+        if target_ts not in data_dates:
+            raise ValueError(f"Target date {target_ts.date()} not in data")
+
+        target_idx = data_dates.index(target_ts)
+        update_idx = target_idx - (target_idx % self.config.ic_update_frequency_days)
+        return pd.Timestamp(data_dates[update_idx])
+
     def _cache_path(self, date: pd.Timestamp) -> Path:
         return self.cache_dir / f"factors_{date.strftime('%Y%m%d')}.parquet"
 
@@ -166,9 +184,24 @@ class Phase5SignalEngine:
         target_date: datetime,
     ) -> Dict[str, float]:
         logger.info("Calculating dynamic IC weights...")
+        ics = self._calculate_ic_values(data, factors_df, factor_cols, target_date)
+        return self._weights_from_ics(factor_cols, ics)
 
+    def _calculate_ic_values(
+        self,
+        data: pd.DataFrame,
+        factors_df: pd.DataFrame,
+        factor_cols: List[str],
+        target_date: datetime,
+    ) -> Dict[str, float]:
         data = data.copy()
         data['date'] = pd.to_datetime(data['date'])
+        if self.config.ic_target == "short_return":
+            data = compute_short_returns(
+                data,
+                transaction_cost_pct=self.config.transaction_cost_pct,
+                limit_up_delay_enabled=self.config.limit_up_delay_enabled,
+            )
         unique_dates = sorted(data['date'].unique())
         target_ts = pd.Timestamp(target_date.date())
 
@@ -182,39 +215,101 @@ class Phase5SignalEngine:
         if not train_dates:
             raise ValueError("Insufficient history for IC weighting")
 
+        target_col = "next_return"
+        if self.config.ic_target == "short_return":
+            target_col = "short_return"
+        else:
+            if 'next_return' not in data.columns:
+                data = data.sort_values(['sid', 'date'])
+                data['next_return'] = data.groupby('sid')['close'].shift(-1) / data['close'] - 1
+
         train_data = data[data['date'].isin(train_dates)].copy()
-        train_data = train_data.sort_values(['sid', 'date'])
-        train_data['next_return'] = train_data.groupby('sid')['close'].shift(-1) / train_data['close'] - 1
-        train_returns = train_data[['sid', 'date', 'next_return']].dropna()
+        train_returns = data[['sid', 'date', target_col]].dropna()
+        train_returns = train_returns[train_returns['date'].isin(train_dates)]
 
         train_factors = factors_df[factors_df['date'].isin(train_dates)].copy()
+        eligible_pairs = self._get_tradeable_pairs(train_data)
+
+        merged = train_factors[['sid', 'date'] + factor_cols].merge(
+            train_returns,
+            on=['sid', 'date'],
+            how='inner',
+        )
+        if not eligible_pairs.empty:
+            merged = merged.merge(eligible_pairs, on=['sid', 'date'], how='inner')
+
+        if merged.empty:
+            return {}
+
+        target = merged[target_col]
+        mask = target.notna()
+        factor_frame = merged.loc[mask, factor_cols]
+        target = target.loc[mask]
+
+        counts = factor_frame.notna().sum()
+        corrs = factor_frame.corrwith(target)
 
         ics: Dict[str, float] = {}
         for factor in factor_cols:
-            merged = train_factors[['sid', 'date', factor]].merge(
-                train_returns,
-                on=['sid', 'date'],
-                how='inner',
-            )
-            merged = merged[[factor, 'next_return']].dropna()
-            if len(merged) < self.config.min_ic_samples:
+            if counts.get(factor, 0) < self.config.min_ic_samples:
                 continue
-            corr = merged[factor].corr(merged['next_return'])
+            corr = corrs.get(factor)
             if pd.isna(corr):
                 continue
             ics[factor] = abs(corr) if self.config.use_absolute_ic else corr
 
+        return ics
+
+    def _apply_ic_gating(self, ics: Dict[str, float]) -> Dict[str, float]:
+        if not ics:
+            return {}
+
+        filtered = dict(ics)
+        if self.config.ic_min_abs > 0:
+            filtered = {k: v for k, v in filtered.items() if abs(v) >= self.config.ic_min_abs}
+
+        if self.config.ic_top_n > 0 and len(filtered) > self.config.ic_top_n:
+            filtered = dict(
+                sorted(filtered.items(), key=lambda item: abs(item[1]), reverse=True)[:self.config.ic_top_n]
+            )
+
+        return filtered
+
+    def _weights_from_ics(self, factor_cols: List[str], ics: Dict[str, float]) -> Dict[str, float]:
+        ics = self._apply_ic_gating(ics)
         if not ics:
             logger.warning("No valid IC values; falling back to equal weights")
             return {f: 1.0 / len(factor_cols) for f in factor_cols}
 
-        total_ic = sum(ics.values())
+        total_ic = sum(abs(ic) for ic in ics.values())
+        if total_ic == 0:
+            logger.warning("IC sum is zero; falling back to equal weights")
+            return {f: 1.0 / len(factor_cols) for f in factor_cols}
+
         weights = {factor: ic / total_ic for factor, ic in ics.items()}
         for factor in factor_cols:
             weights.setdefault(factor, 0.0)
 
         logger.info("Computed IC weights for %s factors", len(ics))
         return weights
+
+    def _get_tradeable_pairs(self, train_data: pd.DataFrame) -> pd.DataFrame:
+        eligible = train_data[['sid', 'date', 'turnover', 'is_limit_up']].copy()
+
+        eligible = eligible[eligible['turnover'] >= self.config.min_turnover_millions]
+
+        if self.config.exclude_limit_up and 'is_limit_up' in eligible.columns:
+            eligible = eligible[eligible['is_limit_up'] == False]
+
+        if self.config.disposition_filter_enabled:
+            mask = pd.Series(True, index=eligible.index)
+            for date, idxs in eligible.groupby('date').groups.items():
+                sids = self._get_disposition_sids(pd.Timestamp(date))
+                if sids:
+                    mask.loc[idxs] = ~eligible.loc[idxs, 'sid'].isin(sids)
+            eligible = eligible[mask]
+
+        return eligible[['sid', 'date']].drop_duplicates()
 
     def _generate_signals(
         self,
@@ -286,15 +381,22 @@ class Phase5SignalEngine:
         combined['signal_score'] = scores
         combined['signal_rank_pct'] = combined['signal_score'].rank(pct=True) * 100
 
-        combined['final_signal'] = combined['signal_rank_pct'] <= self.config.bottom_percentile
+        if self.config.signal_side == "top":
+            combined['final_signal'] = combined['signal_rank_pct'] >= (100 - self.config.bottom_percentile)
+        else:
+            combined['final_signal'] = combined['signal_rank_pct'] <= self.config.bottom_percentile
         combined['combined_score'] = combined['signal_score']
 
         return combined
 
     def _get_disposition_sids(self, target_ts: pd.Timestamp) -> set:
+        if target_ts in self._disposition_cache:
+            return self._disposition_cache[target_ts]
+
         disposition_file = self.config.disposition_dir / f"{target_ts.strftime('%Y-%m-%d')}.parquet"
         if not disposition_file.exists():
             logger.warning("Disposition file not found: %s", disposition_file)
+            self._disposition_cache[target_ts] = set()
             return set()
 
         try:
@@ -305,11 +407,14 @@ class Phase5SignalEngine:
 
         if 'sid' not in df.columns:
             logger.warning("Disposition file missing sid column: %s", disposition_file)
+            self._disposition_cache[target_ts] = set()
             return set()
 
         df['sid'] = df['sid'].astype(str)
         df = df[df['sid'].str.match(self.config.sid_regex)]
-        return set(df['sid'].dropna().unique())
+        sids = set(df['sid'].dropna().unique())
+        self._disposition_cache[target_ts] = sids
+        return sids
 
     def _compute_stats(self, signals_df: pd.DataFrame, target_date: datetime) -> Dict:
         if signals_df.empty:
@@ -398,11 +503,13 @@ class Phase5SignalEngine:
         target_date: datetime,
     ) -> Dict:
         date_str = target_date.strftime("%Y%m%d")
+        year_dir = self.results_dir / target_date.strftime("%Y")
+        year_dir.mkdir(parents=True, exist_ok=True)
 
-        signals_path = self.results_dir / f"{date_str}_signals.csv"
+        signals_path = year_dir / f"{date_str}_signals.csv"
         signals_df.to_csv(signals_path, index=False)
 
-        stats_path = self.results_dir / f"{date_str}_stats.json"
+        stats_path = year_dir / f"{date_str}_stats.json"
         with open(stats_path, 'w', encoding='utf-8') as f:
             json.dump({
                 'timestamp': datetime.now().isoformat(),
@@ -411,7 +518,7 @@ class Phase5SignalEngine:
                 'excluded_signals': excluded_signals,
             }, f, indent=2, default=str)
 
-        execution_path = self.results_dir / f"{date_str}_execution.json"
+        execution_path = year_dir / f"{date_str}_execution.json"
         total_cost = sum(p['position_cost'] for p in position_sizing)
         with open(execution_path, 'w', encoding='utf-8') as f:
             json.dump({
@@ -440,7 +547,9 @@ class Phase5SignalEngine:
 
     def _generate_report(self, result: Dict, target_date: datetime) -> None:
         date_str = target_date.strftime("%Y%m%d")
-        report_path = self.results_dir / f"{date_str}_report.txt"
+        year_dir = self.results_dir / target_date.strftime("%Y")
+        year_dir.mkdir(parents=True, exist_ok=True)
+        report_path = year_dir / f"{date_str}_report.txt"
 
         stats = result['stats']
         position_sizing = result['position_sizing']

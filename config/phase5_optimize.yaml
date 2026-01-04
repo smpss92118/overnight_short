@@ -1,0 +1,18 @@
+phase5_optimize:
+  date_range:
+    start_date: "2025-01-07"
+    end_date: "2026-01-02"
+  search:
+    bottom_percentile: [10, 15, 20]
+    min_turnover_millions: [5, 10, 20]
+    train_window_days: [120, 180]
+    ic_top_n: [20, 30, 40, 56]
+    ic_min_abs: [0.0, 0.02, 0.04]
+  objective:
+    target_annual_return_pct: 200.0
+    target_sharpe: 2.0
+    max_candidates: 10
+    random_seed: 42
+  output:
+    results_dir: logs/research
+    report_encoding: utf-8

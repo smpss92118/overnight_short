@@ -1,5 +1,5 @@
 {
-  "start_date": "2025-01-07",
+  "start_date": "2025-10-03",
   "end_date": "2026-01-02",
   "config": {
     "data_dir": "/Users/sony/ml_stock/stock/data",
@@ -70,6 +70,8 @@
     "use_absolute_ic": true,
     "factor_cache_dir": "logs/factor_cache",
     "factor_cache_lookback_days": 60,
+    "transaction_cost_pct": 0.002,
+    "limit_up_delay_enabled": true,
     "bottom_percentile": 20.0,
     "min_turnover_millions": 10.0,
     "exclude_limit_up": true,
@@ -79,11 +81,17 @@
     "report_encoding": "utf-8"
   },
   "summary": {
-    "total_trades": 84,
-    "win_rate_pct": 48.80952380952381,
-    "total_pnl_pct": 14.026030460809425,
-    "annual_return_pct": 31.14061392850359,
-    "sharpe_ratio": 1.496109060792991,
-    "max_drawdown_pct": -4.415596900545205
+    "total_signals": 84,
+    "total_trades": 30,
+    "win_rate_pct": 30.0,
+    "total_pnl_pct": -34.78759999999976,
+    "annual_return_pct": -146.107919999999,
+    "sharpe_ratio": -5.6081506874076865,
+    "max_drawdown_pct": -36.92649999999979,
+    "avg_daily_trades": 0.5,
+    "avg_daily_signals": 1.6,
+    "avg_trade_return_pct": -1.7036828263709891,
+    "limit_up_delay_trades": 0,
+    "limit_up_delay_rate_pct": 0.0
   }
 }

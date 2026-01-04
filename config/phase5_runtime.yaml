@@ -69,13 +69,22 @@ phase5:
     train_window_days: 180
     min_ic_samples: 30
     use_absolute_ic: true
+    target: next_return
+    update_frequency_days: 20
+    top_n: 0
+    min_abs: 0.0
   factor_cache:
     cache_dir: logs/factor_cache
     lookback_trading_days: 60
+  execution:
+    transaction_cost_pct: 0.002
+    limit_up_delay_enabled: true
   signals:
     bottom_percentile: 20
     min_turnover_millions: 10
     exclude_limit_up: true
+  signal_direction:
+    side: bottom
   portfolio:
     max_portfolio_value: 500000
     shares_per_position: 1000

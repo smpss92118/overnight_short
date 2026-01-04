@@ -22,6 +22,9 @@
 - 漲停排除：`exclude_limit_up = true`
 - 流動性門檻：`min_turnover_millions = 10`
 - 訊號篩選：`bottom_percentile = 20`（取最低 20%）
+- 交易成本：`execution.transaction_cost_pct = 0.002`（來回各 0.1%）
+- 漲停延後回補：`execution.limit_up_delay_enabled = true`
+- IC 門檻：`ic_weighting.top_n = 0` / `ic_weighting.min_abs = 0.0`（0 = 不啟用）
 
 ### 步驟 A. 載入與前處理
 - 由 `prepare_backtest_data()` 載入指定時間窗資料
@@ -39,6 +42,7 @@
 ### 步驟 D. IC 權重
 - 訓練窗：`train_window_days`（預設 180 交易日）
 - 計算每個因子與 T+1 報酬的 IC，轉為動態權重
+- 可選 IC 門檻：`top_n` / `min_abs`（用於只保留最有效因子）
 
 ### 步驟 E. 生成訊號
 - 每檔股票計算加權分數
@@ -73,10 +77,28 @@ python src/pipeline/phase5_backtest.py --start-date 2025-01-02 --end-date 2025-1
 - `logs/backtests/YYYY-YYYY/phase5_backtest_summary_YYYYMMDD_YYYYMMDD.json`
 - `logs/backtests/YYYY-YYYY/phase5_backtest_daily_YYYYMMDD_YYYYMMDD.csv`
 
-## 6. 主要設定檔
+## 7. 參數搜尋（策略再挖掘）
+入口：`src/pipeline/phase5_optimize.py`
+
+範例：
+```
+python src/pipeline/phase5_optimize.py --config config/phase5_optimize.yaml
+```
+
+輸出位置：
+- `logs/research/phase5_optimize_results_YYYYMMDD_YYYYMMDD.json`
+- `logs/research/phase5_optimize_report_YYYYMMDD_YYYYMMDD.md`
+- `logs/research/phase5_optimize_top_YYYYMMDD_YYYYMMDD.csv`
+
+## 8. 主要設定檔
 - `config/phase5_runtime.yaml`
   - 資料來源
   - 因子清單
   - IC 窗口
   - 流動性與訊號門檻
   - 資金與輸出路徑
+- `config/phase5_optimize.yaml`
+  - 搜尋區間
+  - 參數格點
+  - 目標門檻
+  - 報告輸出路徑
