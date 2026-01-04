@@ -1,0 +1,76 @@
+phase5:
+  data:
+    data_dir: /Users/sony/ml_stock/stock/data
+    lookback_calendar_days: 270
+  factors:
+    names:
+      - volume_vol_abs
+      - volume_vol_log
+      - volume_vol_ratio_1d
+      - volume_vol_ratio_5d
+      - volume_vol_ratio_20d
+      - volume_vol_change_1d
+      - volume_vol_change_pct_1d
+      - volume_vol_change_pct_5d
+      - volume_vol_rank_cross_section
+      - turnover_turnover_abs
+      - turnover_turnover_log
+      - turnover_turnover_ratio_1d
+      - turnover_turnover_ratio_5d
+      - turnover_turnover_ratio_20d
+      - turnover_turnover_change_1d
+      - turnover_turnover_change_pct_1d
+      - turnover_turnover_change_pct_5d
+      - turnover_turnover_rank_cross_section
+      - turnover_vwap_indicator
+      - volatility_volatility_intraday
+      - volatility_volatility_intraday_log
+      - volatility_volatility_5d
+      - volatility_volatility_20d
+      - volatility_volatility_change_5d_to_1d
+      - volatility_volatility_parkinson
+      - volatility_volatility_rank_cross_section
+      - price_position_close_position
+      - price_position_close_position_sq
+      - price_position_gap
+      - price_position_gap_abs
+      - price_position_gap_log
+      - price_position_is_high_extreme
+      - price_position_is_low_extreme
+      - price_position_up_ratio
+      - price_position_down_ratio
+      - price_position_pct_change_rank
+      - momentum_momentum_1d
+      - momentum_momentum_5d
+      - momentum_momentum_20d
+      - momentum_momentum_acceleration
+      - momentum_prev_momentum_1d
+      - momentum_is_limit_up_flag
+      - ranking_momentum_rank_cross_section
+      - ranking_volume_percentile
+      - ranking_turnover_percentile
+      - ranking_volatility_percentile
+      - ranking_gap_percentile
+      - hybrid_turnover_momentum_interaction
+      - hybrid_turnover_volatility_interaction
+      - hybrid_vol_momentum_combined
+      - hybrid_price_turnover_combined
+      - hybrid_price_volume_divergence
+      - physics_force_20d
+      - physics_angular_momentum
+      - advanced_stats_skewness_20d
+      - advanced_stats_kurtosis_20d
+  ic_weighting:
+    train_window_days: 180
+    min_ic_samples: 30
+    use_absolute_ic: true
+  signals:
+    bottom_percentile: 20
+    min_turnover_millions: 10
+    exclude_limit_up: true
+  portfolio:
+    max_portfolio_value: 500000
+    shares_per_position: 1000
+  output:
+    results_dir: logs/daily_signals
+    report_encoding: utf-8

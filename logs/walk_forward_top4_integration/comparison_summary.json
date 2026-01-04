@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "name": "Baseline (原始因子)",
+    "summary": {
+      "total_windows": 30,
+      "avg_train_ic": 0.09157398032789527,
+      "avg_test_ic": 0.09300772760927294,
+      "avg_ic_degradation": -0.021046249836830018,
+      "test_ic_std": 0.009668257959748197,
+      "max_train_ic": 0.10329005165644967,
+      "max_test_ic": 0.12235677195493282
+    }
+  },
+  "enhanced": {
+    "name": "Enhanced (原始 + Top 4新)",
+    "summary": {
+      "total_windows": 30,
+      "avg_train_ic": 0.1438787676152019,
+      "avg_test_ic": 0.16534568732528865,
+      "avg_ic_degradation": -0.19491113536999494,
+      "test_ic_std": 0.03924094418817813,
+      "max_train_ic": 0.1754176771127657,
+      "max_test_ic": 0.23039623408886484
+    }
+  }
+}

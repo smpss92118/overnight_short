@@ -9,7 +9,7 @@
     <array>
         <string>/bin/zsh</string>
         <string>-c</string>
-        <string>cd /Users/sony/ml_stock/dilsy_short/overnight && /usr/bin/python3 src/pipeline/daily_signal_generator.py</string>
+        <string>cd /Users/sony/ml_stock/dilsy_short/overnight && /usr/bin/python3 src/pipeline/phase5_daily_signal.py</string>
     </array>
 
     <!-- 每個交易日晚上 7:30 執行 -->
