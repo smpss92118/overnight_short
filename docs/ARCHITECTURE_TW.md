@@ -14,6 +14,15 @@
 ## 3. 核心流程（每日）
 執行入口：`src/pipeline/phase5_daily_signal.py`
 
+### 過濾條件與數值（現行設定）
+以下皆來自 `config/phase5_runtime.yaml`：
+- 股票代碼：`sid_regex = "^[1-9][0-9]{3}$"`（只保留 1~9 開頭的 4 位數）
+- 處置股過濾：`disposition_filter.enabled = true`
+  - 來源資料夾：`/Users/sony/ml_stock/stock/data/raw/disposition`
+- 漲停排除：`exclude_limit_up = true`
+- 流動性門檻：`min_turnover_millions = 10`
+- 訊號篩選：`bottom_percentile = 20`（取最低 20%）
+
 ### 步驟 A. 載入與前處理
 - 由 `prepare_backtest_data()` 載入指定時間窗資料
 - 依 `sid_regex` 過濾股票（預設為 1~9 開頭的 4 位數）
@@ -42,7 +51,7 @@
 - 依分數由低到高配置
 
 ## 4. 輸出檔案
-每日輸出到 `logs/daily_signals/`，包含：
+每日輸出到 `logs/daily_signals/YYYY/`，包含：
 - `YYYYMMDD_signals.csv`
 - `YYYYMMDD_stats.json`
 - `YYYYMMDD_execution.json`
@@ -51,6 +60,18 @@
 ## 5. 排程
 - launchd：`com.sony.mlstock.overnight-signals.plist`
 - 執行內容：`python src/pipeline/phase5_daily_signal.py`
+
+## 6. 回測執行方式
+回測入口：`src/pipeline/phase5_backtest.py`
+
+範例：
+```
+python src/pipeline/phase5_backtest.py --start-date 2025-01-02 --end-date 2025-12-31
+```
+
+輸出位置：
+- `logs/backtests/YYYY-YYYY/phase5_backtest_summary_YYYYMMDD_YYYYMMDD.json`
+- `logs/backtests/YYYY-YYYY/phase5_backtest_daily_YYYYMMDD_YYYYMMDD.csv`
 
 ## 6. 主要設定檔
 - `config/phase5_runtime.yaml`

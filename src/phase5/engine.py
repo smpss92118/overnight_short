@@ -246,6 +246,17 @@ class Phase5SignalEngine:
             else:
                 combined = combined[combined[limit_up_col] == False]
 
+        if self.config.disposition_filter_enabled:
+            disposition_sids = self._get_disposition_sids(target_ts)
+            if disposition_sids:
+                before = len(combined)
+                combined = combined[~combined['sid'].isin(disposition_sids)]
+                logger.info(
+                    "Disposition filter: %s -> %s records",
+                    before,
+                    len(combined),
+                )
+
         combined = combined[combined['turnover'] >= self.config.min_turnover_millions]
 
         if combined.empty:
@@ -279,6 +290,26 @@ class Phase5SignalEngine:
         combined['combined_score'] = combined['signal_score']
 
         return combined
+
+    def _get_disposition_sids(self, target_ts: pd.Timestamp) -> set:
+        disposition_file = self.config.disposition_dir / f"{target_ts.strftime('%Y-%m-%d')}.parquet"
+        if not disposition_file.exists():
+            logger.warning("Disposition file not found: %s", disposition_file)
+            return set()
+
+        try:
+            df = pd.read_parquet(disposition_file)
+        except Exception as exc:
+            logger.warning("Failed to read disposition file %s: %s", disposition_file, exc)
+            return set()
+
+        if 'sid' not in df.columns:
+            logger.warning("Disposition file missing sid column: %s", disposition_file)
+            return set()
+
+        df['sid'] = df['sid'].astype(str)
+        df = df[df['sid'].str.match(self.config.sid_regex)]
+        return set(df['sid'].dropna().unique())
 
     def _compute_stats(self, signals_df: pd.DataFrame, target_date: datetime) -> Dict:
         if signals_df.empty:

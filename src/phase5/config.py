@@ -7,8 +7,10 @@ from typing import List
 @dataclass(frozen=True)
 class Phase5Config:
     data_dir: Path
+    disposition_dir: Path
     lookback_calendar_days: int
     sid_regex: str
+    disposition_filter_enabled: bool
     factor_names: List[str]
     train_window_days: int
     min_ic_samples: int
@@ -32,6 +34,7 @@ def load_phase5_config(project_root: Path, config_path: Path = None) -> Phase5Co
     phase5 = raw.get("phase5", {})
     data_cfg = phase5.get("data", {})
     universe_cfg = phase5.get("universe", {})
+    disposition_cfg = phase5.get("disposition_filter", {})
     factors_cfg = phase5.get("factors", {})
     ic_cfg = phase5.get("ic_weighting", {})
     cache_cfg = phase5.get("factor_cache", {})
@@ -41,8 +44,10 @@ def load_phase5_config(project_root: Path, config_path: Path = None) -> Phase5Co
 
     return Phase5Config(
         data_dir=Path(data_cfg.get("data_dir", ".")),
+        disposition_dir=Path(data_cfg.get("disposition_dir", ".")),
         lookback_calendar_days=int(data_cfg.get("lookback_calendar_days", 270)),
         sid_regex=str(universe_cfg.get("sid_regex", "^[1-9][0-9]{3}$")),
+        disposition_filter_enabled=bool(disposition_cfg.get("enabled", True)),
         factor_names=list(factors_cfg.get("names", [])),
         train_window_days=int(ic_cfg.get("train_window_days", 180)),
         min_ic_samples=int(ic_cfg.get("min_ic_samples", 30)),

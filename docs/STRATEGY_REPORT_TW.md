@@ -15,18 +15,32 @@ Phase 5 為動態 IC 權重做空策略，透過 56 因子每天重新評估預�
 - 權重為每日動態 IC（非固定權重）
 
 ## 4. 風險控制
-- 流動性門檻：`min_turnover_millions`
-- 排除漲停：`exclude_limit_up`
-- 資金限制：`max_portfolio_value`
+- 流動性門檻：`min_turnover_millions = 10`
+- 排除漲停：`exclude_limit_up = true`
+- 處置股排除：`disposition_filter.enabled = true`
+  - 來源：`/Users/sony/ml_stock/stock/data/raw/disposition`
+- 資金限制：`max_portfolio_value = 500000`
 
 ## 5. 每日輸出報告
-輸出路徑：`logs/daily_signals/`
+輸出路徑：`logs/daily_signals/YYYY/`
 - `YYYYMMDD_signals.csv`：完整訊號
 - `YYYYMMDD_execution.json`：交易清單與部位配置
 - `YYYYMMDD_stats.json`：統計摘要
 - `YYYYMMDD_report.txt`：人類可讀報告（繁體中文）
 
-## 6. 回測結果位置
+## 6. 回測執行方式與結果
+回測入口：`src/pipeline/phase5_backtest.py`
+
+範例：
+```
+python src/pipeline/phase5_backtest.py --start-date 2025-01-02 --end-date 2025-12-31
+```
+
+回測輸出：
+- `logs/backtests/YYYY-YYYY/phase5_backtest_summary_YYYYMMDD_YYYYMMDD.json`
+- `logs/backtests/YYYY-YYYY/phase5_backtest_daily_YYYYMMDD_YYYYMMDD.csv`
+
+## 7. 既有回測結果位置
 - 舊版/研究回測結果已移入 `archive/`，若需查看：
   - `archive/root/`：階段性總結
   - `archive/research/`：研究回測腳本與輸出
