@@ -378,6 +378,23 @@ class Phase5SignalEngine:
         if valid_factor_count == 0:
             return pd.DataFrame()
 
+        if self.config.score_adjustments:
+            for adjustment in self.config.score_adjustments:
+                factor = adjustment.get('factor')
+                if not factor or factor not in combined.columns:
+                    continue
+                values = combined[factor].values.astype(float)
+                valid_mask = ~np.isnan(values)
+                if valid_mask.sum() < 2:
+                    continue
+                mean_val = np.nanmean(values)
+                std_val = np.nanstd(values)
+                if std_val <= 0:
+                    continue
+                normalized = np.where(valid_mask, (values - mean_val) / std_val, 0.0)
+                weight = float(adjustment.get('weight', 0.0))
+                scores += weight * normalized
+
         combined['signal_score'] = scores
         combined['signal_rank_pct'] = combined['signal_score'].rank(pct=True) * 100
 
@@ -385,6 +402,51 @@ class Phase5SignalEngine:
             combined['final_signal'] = combined['signal_rank_pct'] >= (100 - self.config.bottom_percentile)
         else:
             combined['final_signal'] = combined['signal_rank_pct'] <= self.config.bottom_percentile
+
+        if self.config.selected_rank_pct_min is not None or self.config.selected_rank_pct_max is not None:
+            selected_mask = combined['final_signal']
+            if selected_mask.any():
+                ascending = self.config.signal_side != "top"
+                selected_rank_pct = combined.loc[selected_mask, 'signal_score'].rank(
+                    pct=True,
+                    ascending=ascending,
+                ) * 100
+                combined.loc[selected_mask, 'selected_rank_pct'] = selected_rank_pct
+                min_pct = self.config.selected_rank_pct_min
+                max_pct = self.config.selected_rank_pct_max
+                band_mask = pd.Series(True, index=combined.index)
+                if min_pct is not None:
+                    band_mask &= combined['selected_rank_pct'] >= min_pct
+                if max_pct is not None:
+                    band_mask &= combined['selected_rank_pct'] <= max_pct
+                combined['final_signal'] = selected_mask & band_mask
+
+        if self.config.delay_risk_filters:
+            final_mask = combined['final_signal']
+            if final_mask.any():
+                for rule in self.config.delay_risk_filters:
+                    factor = rule.get('factor')
+                    if not factor or factor not in combined.columns:
+                        continue
+                    series = pd.to_numeric(combined[factor], errors='coerce')
+                    if series.notna().sum() < 2:
+                        continue
+                    rank_pct = series.rank(pct=True) * 100
+                    side = str(rule.get('side', 'top')).lower()
+                    if side == 'top':
+                        percentile = float(rule.get('percentile', 80))
+                        exclude = rank_pct >= percentile
+                    elif side == 'bottom':
+                        percentile = float(rule.get('percentile', 20))
+                        exclude = rank_pct <= percentile
+                    elif side == 'between':
+                        min_pct = float(rule.get('min_percentile', 0))
+                        max_pct = float(rule.get('max_percentile', 100))
+                        exclude = (rank_pct >= min_pct) & (rank_pct <= max_pct)
+                    else:
+                        continue
+                    final_mask = final_mask & (~exclude)
+                combined['final_signal'] = final_mask
         combined['combined_score'] = combined['signal_score']
 
         return combined

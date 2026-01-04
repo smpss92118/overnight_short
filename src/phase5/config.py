@@ -1,7 +1,7 @@
 import yaml
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List
+from typing import Any, Dict, List, Optional
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,10 @@ class Phase5Config:
     signal_side: str
     min_turnover_millions: float
     exclude_limit_up: bool
+    selected_rank_pct_min: Optional[float]
+    selected_rank_pct_max: Optional[float]
+    delay_risk_filters: List[Dict[str, Any]]
+    score_adjustments: List[Dict[str, Any]]
     max_portfolio_value: float
     max_position_value: float
     shares_per_position: int
@@ -50,9 +54,14 @@ def load_phase5_config(project_root: Path, config_path: Path = None) -> Phase5Co
     execution_cfg = phase5.get("execution", {})
     signal_cfg = phase5.get("signal_direction", {})
     signals_cfg = phase5.get("signals", {})
+    scoring_cfg = phase5.get("scoring", {})
     portfolio_cfg = phase5.get("portfolio", {})
     output_cfg = phase5.get("output", {})
 
+    selected_rank_pct_min = signals_cfg.get("selected_rank_pct_min", None)
+    selected_rank_pct_max = signals_cfg.get("selected_rank_pct_max", None)
+    delay_risk_filters = list(signals_cfg.get("delay_risk_filters", []))
+    score_adjustments = list(scoring_cfg.get("score_adjustments", []))
     max_portfolio_value = float(portfolio_cfg.get("max_portfolio_value", 500000))
     max_position_value = float(portfolio_cfg.get("max_position_value", max_portfolio_value))
     capital_mode = str(portfolio_cfg.get("capital_mode", "total_capital"))
@@ -79,6 +88,14 @@ def load_phase5_config(project_root: Path, config_path: Path = None) -> Phase5Co
         signal_side=str(signal_cfg.get("side", "bottom")),
         min_turnover_millions=float(signals_cfg.get("min_turnover_millions", 10)),
         exclude_limit_up=bool(signals_cfg.get("exclude_limit_up", True)),
+        selected_rank_pct_min=(
+            None if selected_rank_pct_min is None else float(selected_rank_pct_min)
+        ),
+        selected_rank_pct_max=(
+            None if selected_rank_pct_max is None else float(selected_rank_pct_max)
+        ),
+        delay_risk_filters=delay_risk_filters,
+        score_adjustments=score_adjustments,
         max_portfolio_value=max_portfolio_value,
         max_position_value=max_position_value,
         shares_per_position=int(portfolio_cfg.get("shares_per_position", 1000)),
