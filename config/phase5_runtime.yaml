@@ -1,7 +1,9 @@
 phase5:
   data:
     data_dir: /Users/sony/ml_stock/stock/data
-    lookback_calendar_days: 270
+    lookback_calendar_days: 360
+  universe:
+    sid_regex: "^[1-9][0-9]{3}$"
   factors:
     names:
       - volume_vol_abs
@@ -64,6 +66,9 @@ phase5:
     train_window_days: 180
     min_ic_samples: 30
     use_absolute_ic: true
+  factor_cache:
+    cache_dir: logs/factor_cache
+    lookback_trading_days: 60
   signals:
     bottom_percentile: 20
     min_turnover_millions: 10

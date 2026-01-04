@@ -8,7 +8,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 import pandas as pd
 
-from analysis.factor_engine import FactorEngine
+from analysis.factor_engine_polars import PolarsFactorEngine
 from utils.data_loader import prepare_backtest_data
 from phase5.config import Phase5Config
 
@@ -24,6 +24,8 @@ class Phase5SignalEngine:
         self.config = config
         self.results_dir = project_root / config.results_dir
         self.results_dir.mkdir(parents=True, exist_ok=True)
+        self.cache_dir = project_root / config.factor_cache_dir
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
 
     def run(self, target_date: datetime) -> Dict:
         logger.info("=" * 80)
@@ -34,7 +36,7 @@ class Phase5SignalEngine:
         if data.empty:
             raise ValueError("No data loaded for the requested date range")
 
-        factors_df = self._compute_factors(data)
+        factors_df = self._load_factors_with_cache(data, target_date)
         factor_cols = self._resolve_factor_columns(factors_df)
         if not factor_cols:
             raise ValueError("No configured factors available in factor data")
@@ -65,6 +67,8 @@ class Phase5SignalEngine:
         )
 
         data['date'] = pd.to_datetime(data['date'])
+        data['sid'] = data['sid'].astype(str)
+        data = self._filter_universe(data)
         logger.info(
             "Loaded %s records (%s to %s)",
             len(data),
@@ -73,11 +77,77 @@ class Phase5SignalEngine:
         )
         return data
 
-    def _compute_factors(self, data: pd.DataFrame) -> pd.DataFrame:
-        logger.info("Computing factors...")
-        engine = FactorEngine(data)
-        factors_df = engine.generate_all_factors()
+    def _filter_universe(self, data: pd.DataFrame) -> pd.DataFrame:
+        mask = data['sid'].str.match(self.config.sid_regex)
+        filtered = data[mask].copy()
+        logger.info("Filtered universe: %s -> %s records", len(data), len(filtered))
+        return filtered
+
+    def _load_factors_with_cache(self, data: pd.DataFrame, target_date: datetime) -> pd.DataFrame:
+        target_ts = pd.Timestamp(target_date.date())
+        data_dates = sorted(data['date'].unique())
+        if target_ts not in data_dates:
+            raise ValueError(f"Target date {target_ts.date()} not in data")
+
+        target_idx = data_dates.index(target_ts)
+        if target_idx < self.config.train_window_days:
+            raise ValueError(
+                f"Insufficient history for IC weighting: have {target_idx} trading days,"
+                f" need {self.config.train_window_days}"
+            )
+        train_start_idx = max(0, target_idx - self.config.train_window_days)
+        required_dates = data_dates[train_start_idx:target_idx] + [target_ts]
+
+        missing_dates = [d for d in required_dates if not self._cache_path(d).exists()]
+        if missing_dates:
+            self._compute_and_cache_factors(data, missing_dates)
+
+        cached_frames = []
+        for date in required_dates:
+            cache_path = self._cache_path(date)
+            if not cache_path.exists():
+                logger.warning("Missing cache for %s", date.date())
+                continue
+            cached_frames.append(pd.read_parquet(cache_path))
+
+        if not cached_frames:
+            raise ValueError("No cached factor data available")
+
+        factors_df = pd.concat(cached_frames, ignore_index=True)
+        factors_df['date'] = pd.to_datetime(factors_df['date'])
         return factors_df
+
+    def _cache_path(self, date: pd.Timestamp) -> Path:
+        return self.cache_dir / f"factors_{date.strftime('%Y%m%d')}.parquet"
+
+    def _compute_and_cache_factors(self, data: pd.DataFrame, missing_dates: List[pd.Timestamp]) -> None:
+        missing_dates = sorted(set(pd.Timestamp(d) for d in missing_dates))
+        min_missing = missing_dates[0]
+        max_missing = missing_dates[-1]
+
+        data_dates = sorted(data['date'].unique())
+        min_idx = data_dates.index(min_missing)
+        start_idx = max(0, min_idx - self.config.factor_cache_lookback_days)
+        start_date = data_dates[start_idx]
+
+        logger.info(
+            "Computing factors for cache: %s to %s (lookback start %s)",
+            min_missing.date(),
+            max_missing.date(),
+            start_date.date(),
+        )
+
+        subset = data[(data['date'] >= start_date) & (data['date'] <= max_missing)].copy()
+        engine = PolarsFactorEngine(subset)
+        factors = engine.generate_all_factors()
+        factors['date'] = pd.to_datetime(factors['date'])
+
+        for date in missing_dates:
+            df_date = factors[factors['date'] == date]
+            if df_date.empty:
+                logger.warning("No factor data for %s", date.date())
+                continue
+            df_date.to_parquet(self._cache_path(date), index=False)
 
     def _resolve_factor_columns(self, factors_df: pd.DataFrame) -> List[str]:
         available = set(factors_df.columns)
@@ -166,7 +236,15 @@ class Phase5SignalEngine:
         combined = daily_factors.merge(daily_data, on=['sid', 'date'], how='left')
 
         if self.config.exclude_limit_up:
-            combined = combined[combined['is_limit_up'] == False]
+            limit_up_col = None
+            for candidate in ['is_limit_up', 'is_limit_up_x', 'is_limit_up_y']:
+                if candidate in combined.columns:
+                    limit_up_col = candidate
+                    break
+            if limit_up_col is None:
+                logger.warning("is_limit_up column missing; skipping limit-up filter")
+            else:
+                combined = combined[combined[limit_up_col] == False]
 
         combined = combined[combined['turnover'] >= self.config.min_turnover_millions]
 
@@ -338,25 +416,25 @@ class Phase5SignalEngine:
 
         with open(report_path, 'w', encoding=self.config.report_encoding) as f:
             f.write("=" * 80 + "\n")
-            f.write(f"Phase 5 Daily Short Signals - {result['date']}\n")
-            f.write(f"Generated at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+            f.write(f"Phase 5 每日做空訊號報告 - {result['date']}\n")
+            f.write(f"產生時間: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
             f.write("=" * 80 + "\n\n")
 
-            f.write("[Signal Stats]\n")
-            f.write(f"Total signals: {stats['total_signals']}\n")
-            f.write(f"Final signals: {stats['final_signals']}\n")
-            f.write(f"Avg score: {stats['avg_combined_score']:.4f}\n")
-            f.write(f"Avg turnover: {stats['avg_turnover']:.2f}M\n\n")
+            f.write("【訊號統計】\n")
+            f.write(f"總訊號數: {stats['total_signals']}\n")
+            f.write(f"最終訊號數: {stats['final_signals']}\n")
+            f.write(f"平均分數: {stats['avg_combined_score']:.4f}\n")
+            f.write(f"平均成交額: {stats['avg_turnover']:.2f}M\n\n")
 
-            f.write("[Positions]\n")
-            f.write(f"Max portfolio: {self.config.max_portfolio_value:,.0f}\n")
+            f.write("【資金配置】\n")
+            f.write(f"最大投資額: {self.config.max_portfolio_value:,.0f}\n")
             total_cost = sum(p['position_cost'] for p in position_sizing)
-            f.write(f"Allocated: {total_cost:,.2f}\n")
-            f.write(f"Positions: {len(position_sizing)}\n\n")
+            f.write(f"已配置金額: {total_cost:,.2f}\n")
+            f.write(f"配置持倉數: {len(position_sizing)}\n\n")
 
-            f.write("[Short List]\n")
+            f.write("【做空清單】\n")
             if position_sizing:
-                f.write("Rank  SID   Name         Price    Lots  Shares  Cost       Turnover  Score\n")
+                f.write("排名 代碼  名稱         價格    張數  股數   投資額     成交額  分數\n")
                 f.write("-" * 80 + "\n")
                 for pos in position_sizing:
                     f.write(
@@ -365,10 +443,10 @@ class Phase5SignalEngine:
                         f"{pos['position_cost']:>10,.0f}  {pos['turnover']:>7.2f}  {pos['combined_score']:>6.2f}\n"
                     )
             else:
-                f.write("No signals\n")
+                f.write("無訊號\n")
 
             f.write("\n" + "=" * 80 + "\n")
-            f.write("End of report\n")
+            f.write("報告結束\n")
             f.write("=" * 80 + "\n")
 
         logger.info("Report saved to %s", report_path)

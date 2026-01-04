@@ -1,24 +1,23 @@
 {
   "date": "2026-01-02",
-  "execution_date": "2026-01-02",
-  "timestamp": "2026-01-02T23:05:26.486630",
+  "timestamp": "2026-01-04T12:23:59.616480",
   "portfolio": {
-    "max_value": 500000,
-    "total_cost": 290000.0,
-    "available_cash": 210000.0,
+    "max_value": 500000.0,
+    "total_cost": 232000.0,
+    "available_cash": 268000.0,
     "num_positions": 1
   },
   "positions": [
     {
       "rank": 1,
-      "sid": "8358",
+      "sid": "2317",
       "name": "",
-      "price": 290.0,
-      "combined_score": 99.92723492723493,
+      "price": 232.0,
+      "combined_score": -0.48789027675302216,
       "num_positions": 1,
       "total_shares": 1000,
-      "position_cost": 290000.0,
-      "turnover": 16.37108
+      "position_cost": 232000.0,
+      "turnover": 13.636264
     }
   ]
 }
