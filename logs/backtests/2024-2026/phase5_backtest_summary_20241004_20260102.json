@@ -35,10 +35,23 @@
     "limit_up_delay_enabled": true,
     "ic_target": "short_return",
     "ic_update_frequency_days": 20,
-    "bottom_percentile": 20.0,
+    "bottom_percentile": 15.0,
     "signal_side": "top",
     "min_turnover_millions": 10.0,
     "exclude_limit_up": true,
+    "selected_rank_pct_min": null,
+    "selected_rank_pct_max": null,
+    "delay_risk_filters": [],
+    "score_adjustments": [
+      {
+        "factor": "momentum_momentum_5d",
+        "weight": 0.15
+      },
+      {
+        "factor": "ranking_gap_percentile",
+        "weight": 0.03
+      }
+    ],
     "max_portfolio_value": 500000.0,
     "max_position_value": 500000.0,
     "shares_per_position": 1000,
@@ -47,19 +60,19 @@
     "report_encoding": "utf-8"
   },
   "summary": {
-    "total_signals": 59756,
-    "total_trades": 1016,
-    "win_rate_pct": 54.7244094488189,
-    "total_pnl_pct": 90.39499000000271,
-    "total_pnl_amount": 451974.9500000135,
-    "total_cost_amount": 126379540.0,
-    "annual_return_pct": 74.9326890789496,
-    "sharpe_ratio": 1.581430399562074,
-    "max_drawdown_pct": -27.531349999999694,
-    "avg_daily_trades": 3.3421052631578947,
-    "avg_daily_signals": 196.56578947368422,
-    "avg_trade_return_pct": 0.2901748431075611,
-    "limit_up_delay_trades": 34,
-    "limit_up_delay_rate_pct": 3.346456692913386
+    "total_signals": 44846,
+    "total_trades": 1041,
+    "win_rate_pct": 56.099903938520654,
+    "total_pnl_pct": 187.22476000000324,
+    "total_pnl_amount": 936123.8000000162,
+    "total_cost_amount": 145320870.0,
+    "annual_return_pct": 155.19947210526584,
+    "sharpe_ratio": 2.6173550137398225,
+    "max_drawdown_pct": -37.81023999999984,
+    "avg_daily_trades": 3.424342105263158,
+    "avg_daily_signals": 147.51973684210526,
+    "avg_trade_return_pct": 0.4412467995380923,
+    "limit_up_delay_trades": 42,
+    "limit_up_delay_rate_pct": 4.034582132564841
   }
 }
