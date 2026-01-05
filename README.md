@@ -70,6 +70,7 @@
 
 ### 6) 訊號篩選（每日）
 - 排除漲停當日訊號（`exclude_limit_up=true`）。  
+  - 已測試關閉後績效顯著惡化（詳見 `optimized.md`），目前必須維持啟用。  
 - 排除處置股（`disposition_filter_enabled=true`）。  
 - 成交額門檻：`turnover >= 10M`。  
 - 依 `signal_rank_pct` 排名取 top 15% 做空訊號（`signal_side=top`）。  
