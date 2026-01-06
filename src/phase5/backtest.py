@@ -10,6 +10,7 @@ import pandas as pd
 
 from phase5.config import Phase5Config
 from phase5.engine import Phase5SignalEngine
+from phase5.position_sizing import allocate_positions
 
 
 logger = logging.getLogger(__name__)
@@ -199,87 +200,11 @@ class Phase5Backtester:
                 })
                 continue
 
-            if use_total_capital:
-                costs = [c[3] for c in candidates]
-                prefix_max = []
-                current_max = 0.0
-                for cost in costs:
-                    current_max = max(current_max, cost)
-                    prefix_max.append(current_max)
-
-                selected_count = 0
-                for k in range(len(costs), 0, -1):
-                    budget = self.config.max_portfolio_value / k
-                    if prefix_max[k - 1] <= budget:
-                        selected_count = k
-                        break
-
-                if selected_count == 0:
-                    daily_results.append({
-                        'date': current_date.strftime('%Y-%m-%d'),
-                        'num_signals': int(len(signals)),
-                        'num_trades': 0,
-                        'win_rate': 0.0,
-                        'daily_return_pct': 0.0,
-                        'avg_trade_return_pct': 0.0,
-                        'limit_up_delay_trades': 0,
-                        'daily_cost': 0.0,
-                    })
-                    continue
-
-                candidates = candidates[:selected_count]
-                budget_per_signal = self.config.max_portfolio_value / selected_count
-            else:
-                budget_per_signal = None
-
-            allocations = []
-            if use_total_capital:
-                min_lot_cost = min(c[3] for c in candidates)
-                position_cap = min(self.config.max_position_value, self.config.max_portfolio_value)
-                for row, sid, entry_open, lot_cost in candidates:
-                    max_lots = int(position_cap / lot_cost)
-                    base_lots = int(budget_per_signal / lot_cost)
-                    if base_lots < 1:
-                        continue
-                    base_lots = min(base_lots, max_lots)
-                    allocations.append({
-                        'row': row,
-                        'sid': sid,
-                        'entry_open': entry_open,
-                        'lot_cost': lot_cost,
-                        'max_lots': max_lots,
-                        'lots': base_lots,
-                    })
-
-                total_base_cost = sum(a['lots'] * a['lot_cost'] for a in allocations)
-                remaining_budget = self.config.max_portfolio_value - total_base_cost
-
-                if remaining_budget >= min_lot_cost:
-                    made_purchase = True
-                    while made_purchase:
-                        made_purchase = False
-                        for allocation in allocations:
-                            if allocation['lots'] >= allocation['max_lots']:
-                                continue
-                            if remaining_budget < allocation['lot_cost']:
-                                continue
-                            allocation['lots'] += 1
-                            remaining_budget -= allocation['lot_cost']
-                            made_purchase = True
-            else:
-                position_cap = self.config.max_position_value
-                for row, sid, entry_open, lot_cost in candidates:
-                    max_lots = int(position_cap / lot_cost)
-                    if max_lots < 1:
-                        continue
-                    allocations.append({
-                        'row': row,
-                        'sid': sid,
-                        'entry_open': entry_open,
-                        'lot_cost': lot_cost,
-                        'max_lots': max_lots,
-                        'lots': max_lots,
-                    })
+            allocations, budget_per_signal = allocate_positions(
+                candidates,
+                self.config,
+                use_total_capital,
+            )
 
             if not allocations:
                 daily_results.append({
@@ -301,10 +226,13 @@ class Phase5Backtester:
             daily_pnl = 0.0
 
             selected_count = len(allocations)
+            budget_per_signal_value = (
+                budget_per_signal if use_total_capital else self.config.max_position_value
+            )
             for rank, allocation in enumerate(allocations, start=1):
                 row = allocation['row']
                 sid = allocation['sid']
-                entry_open = allocation['entry_open']
+                entry_open = allocation['price']
                 num_lots = allocation['lots']
                 if num_lots < 1:
                     continue
@@ -348,7 +276,7 @@ class Phase5Backtester:
                     'net_return_pct': net_return * 100,
                     'pnl': pnl,
                     'delay_days': delay_count,
-                    'budget_per_signal': budget_per_signal if use_total_capital else self.config.max_position_value,
+                    'budget_per_signal': budget_per_signal_value,
                     'selected_rank': rank,
                     'selected_count': selected_count,
                 })

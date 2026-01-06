@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 from dataclasses import asdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -9,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from analysis.factor_engine_polars import PolarsFactorEngine
+from phase5.position_sizing import allocate_positions
 from utils.short_returns import compute_short_returns
 from utils.data_loader import prepare_backtest_data
 from phase5.config import Phase5Config
@@ -486,6 +488,7 @@ class Phase5SignalEngine:
                 'final_signals': 0,
                 'avg_combined_score': 0.0,
                 'avg_turnover': 0.0,
+                'score_stats_final': self._build_score_stats(pd.Series(dtype=float)),
             }
 
         final_signals = signals_df[signals_df['final_signal']]
@@ -495,6 +498,46 @@ class Phase5SignalEngine:
             'final_signals': int(final_signals.shape[0]),
             'avg_combined_score': float(signals_df['combined_score'].mean()),
             'avg_turnover': float(final_signals['turnover'].mean()) if not final_signals.empty else 0.0,
+            'score_stats_final': self._build_score_stats(final_signals['combined_score']),
+        }
+
+    def _build_score_stats(self, scores: pd.Series, bucket_step: float = 1.0) -> Dict:
+        values = pd.to_numeric(scores, errors='coerce').dropna()
+        if values.empty:
+            return {
+                'count': 0,
+                'mean': 0.0,
+                'std': 0.0,
+                'min': 0.0,
+                'max': 0.0,
+                'bucket_step': bucket_step,
+                'buckets': [],
+            }
+
+        min_score = float(values.min())
+        max_score = float(values.max())
+        min_bin = math.floor(min_score)
+        max_bin = math.ceil(max_score)
+        if max_bin == min_bin:
+            max_bin = min_bin + 1
+
+        bins = np.arange(min_bin, max_bin + bucket_step, bucket_step)
+        counts, edges = np.histogram(values.to_numpy(), bins=bins)
+        buckets = []
+        for idx, count in enumerate(counts):
+            buckets.append({
+                'range': f"[{edges[idx]:.0f}, {edges[idx + 1]:.0f})",
+                'count': int(count),
+            })
+
+        return {
+            'count': int(values.shape[0]),
+            'mean': float(values.mean()),
+            'std': float(values.std(ddof=0)),
+            'min': min_score,
+            'max': max_score,
+            'bucket_step': bucket_step,
+            'buckets': buckets,
         }
 
     def _calculate_position_sizing(self, signals_df: pd.DataFrame) -> Tuple[List[Dict], List[Dict]]:
@@ -502,14 +545,17 @@ class Phase5SignalEngine:
         if final_signals.empty:
             return [], []
 
-        final_signals = final_signals.sort_values('combined_score', ascending=True)
+        sort_ascending = self.config.signal_side != "top"
+        final_signals = final_signals.sort_values('combined_score', ascending=sort_ascending)
 
-        budget_per_signal = self.config.max_portfolio_value / len(final_signals)
         position_sizing = []
         excluded_signals = []
-        total_cost = 0.0
-        rank = 1
+        use_total_capital = self.config.capital_mode == "total_capital"
+        position_cap = self.config.max_position_value
+        if use_total_capital:
+            position_cap = min(position_cap, self.config.max_portfolio_value)
 
+        candidates = []
         for _, row in final_signals.iterrows():
             price = float(row.get('close', np.nan))
             if np.isnan(price):
@@ -519,28 +565,27 @@ class Phase5SignalEngine:
                     'reason': 'missing_close',
                 })
                 continue
+            lot_cost = price * self.config.shares_per_position
+            if lot_cost > position_cap:
+                excluded_signals.append({
+                    'sid': row['sid'],
+                    'name': row.get('name', ''),
+                    'price': price,
+                    'combined_score': float(row['combined_score']),
+                    'turnover': float(row['turnover']),
+                    'reason': 'min_lot_exceeds_cap',
+                })
+                continue
+            candidates.append((row, str(row['sid']), price, lot_cost))
 
-            num_positions = max(1, int(budget_per_signal / (price * self.config.shares_per_position)))
+        allocations, _ = allocate_positions(candidates, self.config, use_total_capital)
+        rank = 1
+        for allocation in allocations:
+            row = allocation['row']
+            price = allocation['price']
+            num_positions = allocation['lots']
             total_shares = num_positions * self.config.shares_per_position
             position_cost = total_shares * price
-
-            if total_cost + position_cost > self.config.max_portfolio_value:
-                remaining_budget = self.config.max_portfolio_value - total_cost
-                num_positions = int(remaining_budget / (price * self.config.shares_per_position))
-                if num_positions < 1:
-                    excluded_signals.append({
-                        'sid': row['sid'],
-                        'name': row.get('name', ''),
-                        'price': price,
-                        'combined_score': float(row['combined_score']),
-                        'turnover': float(row['turnover']),
-                        'reason': 'budget_exceeded',
-                    })
-                    continue
-                total_shares = num_positions * self.config.shares_per_position
-                position_cost = total_shares * price
-
-            total_cost += position_cost
             position_sizing.append({
                 'rank': rank,
                 'sid': row['sid'],
@@ -628,6 +673,41 @@ class Phase5SignalEngine:
             f.write(f"平均分數: {stats['avg_combined_score']:.4f}\n")
             f.write(f"平均成交額: {stats['avg_turnover']:.2f}M\n\n")
 
+            score_stats = stats.get('score_stats_final', {})
+            f.write("【分數統計（最終訊號）】\n")
+            f.write(f"筆數: {score_stats.get('count', 0)}\n")
+            f.write(f"平均: {score_stats.get('mean', 0.0):.4f}\n")
+            f.write(f"標準差: {score_stats.get('std', 0.0):.4f}\n")
+            f.write(f"最小: {score_stats.get('min', 0.0):.4f}\n")
+            f.write(f"最大: {score_stats.get('max', 0.0):.4f}\n")
+            f.write("分數分佈（每 1 分一級距）:\n")
+            buckets = score_stats.get('buckets', []) if isinstance(score_stats, dict) else []
+            if buckets:
+                for bucket in buckets:
+                    f.write(f"  {bucket.get('range', '')}: {bucket.get('count', 0)}\n")
+            else:
+                f.write("  (無資料)\n")
+            f.write("\n")
+
+            hist_bucket = self._load_historical_score_bucket_stats()
+            if hist_bucket:
+                source_path, rows, label = hist_bucket
+                f.write(f"【歷史分數區間績效（回測/{label}）】\n")
+                f.write(f"來源：{source_path}\n")
+                if rows:
+                    for row in rows:
+                        f.write(
+                            f"  - {row['bucket']}: {row['trades']}筆，"
+                            f"勝率 {row['win_rate_pct']:.2f}%，"
+                            f"平均報酬 {row['avg_return_pct']:.4f}%\n"
+                        )
+                else:
+                    f.write("  (無有效資料)\n")
+            else:
+                f.write("【歷史分數區間績效（回測）】\n")
+                f.write("  (無資料)\n")
+            f.write("\n")
+
             f.write("【資金配置】\n")
             f.write(f"最大投資額: {self.config.max_portfolio_value:,.0f}\n")
             total_cost = sum(p['position_cost'] for p in position_sizing)
@@ -652,3 +732,41 @@ class Phase5SignalEngine:
             f.write("=" * 80 + "\n")
 
         logger.info("Report saved to %s", report_path)
+
+    def _load_historical_score_bucket_stats(self) -> Tuple[str, List[Dict], str] | None:
+        research_dir = self.project_root / "logs" / "research"
+        if not research_dir.exists():
+            return None
+        candidates = sorted(research_dir.glob("phase5_score_bucket_1pt_all_signals_*.csv"))
+        label = "全訊號"
+        if not candidates:
+            candidates = sorted(research_dir.glob("phase5_score_bucket_1pt_*.csv"))
+            label = "成交"
+        if not candidates:
+            return None
+
+        path = candidates[-1]
+        try:
+            df = pd.read_csv(path)
+        except Exception as exc:
+            logger.warning("Failed to read score bucket stats: %s", exc)
+            return None
+
+        required = {"bucket", "trades", "win_rate_pct", "avg_return_pct"}
+        if not required.issubset(df.columns):
+            logger.warning("Score bucket stats missing columns: %s", sorted(required - set(df.columns)))
+            return None
+
+        rows = []
+        for _, row in df.iterrows():
+            trades = int(row.get("trades", 0) or 0)
+            if trades <= 0:
+                continue
+            rows.append({
+                "bucket": str(row.get("bucket", "")),
+                "trades": trades,
+                "win_rate_pct": float(row.get("win_rate_pct", 0.0) or 0.0),
+                "avg_return_pct": float(row.get("avg_return_pct", 0.0) or 0.0),
+            })
+
+        return str(path), rows, label
