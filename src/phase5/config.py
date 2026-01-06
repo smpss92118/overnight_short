@@ -20,6 +20,7 @@ class Phase5Config:
     factor_cache_dir: Path
     factor_cache_lookback_days: int
     transaction_cost_pct: float
+    limit_up_pct: float
     limit_up_delay_enabled: bool
     ic_target: str
     ic_update_frequency_days: int
@@ -35,6 +36,9 @@ class Phase5Config:
     max_position_value: float
     shares_per_position: int
     capital_mode: str
+    allocation_mode: str
+    allocation_sort: str
+    max_positions: Optional[int]
     results_dir: Path
     report_encoding: str
 
@@ -65,6 +69,9 @@ def load_phase5_config(project_root: Path, config_path: Path = None) -> Phase5Co
     max_portfolio_value = float(portfolio_cfg.get("max_portfolio_value", 500000))
     max_position_value = float(portfolio_cfg.get("max_position_value", max_portfolio_value))
     capital_mode = str(portfolio_cfg.get("capital_mode", "total_capital"))
+    allocation_mode = str(portfolio_cfg.get("allocation_mode", "equal_budget_greedy"))
+    allocation_sort = str(portfolio_cfg.get("allocation_sort", "desc")).lower()
+    max_positions = portfolio_cfg.get("max_positions", None)
 
     return Phase5Config(
         data_dir=Path(data_cfg.get("data_dir", ".")),
@@ -81,6 +88,7 @@ def load_phase5_config(project_root: Path, config_path: Path = None) -> Phase5Co
         factor_cache_dir=Path(cache_cfg.get("cache_dir", "logs/factor_cache")),
         factor_cache_lookback_days=int(cache_cfg.get("lookback_trading_days", 60)),
         transaction_cost_pct=float(execution_cfg.get("transaction_cost_pct", 0.0)),
+        limit_up_pct=float(execution_cfg.get("limit_up_pct", 0.097)),
         limit_up_delay_enabled=bool(execution_cfg.get("limit_up_delay_enabled", True)),
         ic_target=str(ic_cfg.get("target", "next_return")),
         ic_update_frequency_days=int(ic_cfg.get("update_frequency_days", 1)),
@@ -100,6 +108,9 @@ def load_phase5_config(project_root: Path, config_path: Path = None) -> Phase5Co
         max_position_value=max_position_value,
         shares_per_position=int(portfolio_cfg.get("shares_per_position", 1000)),
         capital_mode=capital_mode,
+        allocation_mode=allocation_mode,
+        allocation_sort=allocation_sort,
+        max_positions=(None if max_positions in (None, "", "null") else int(max_positions)),
         results_dir=Path(output_cfg.get("results_dir", "logs/daily_signals")),
         report_encoding=str(output_cfg.get("report_encoding", "utf-8")),
     )

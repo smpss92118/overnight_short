@@ -71,6 +71,7 @@ class Phase5SignalEngine:
             str(self.config.data_dir),
             start_date=start_date,
             end_date=end_date,
+            limit_up_pct=self.config.limit_up_pct,
         )
 
         data['date'] = pd.to_datetime(data['date'])
@@ -334,7 +335,7 @@ class Phase5SignalEngine:
 
         if self.config.exclude_limit_up:
             limit_up_col = None
-            for candidate in ['is_limit_up', 'is_limit_up_x', 'is_limit_up_y']:
+            for candidate in ['is_limit_up_y', 'is_limit_up', 'is_limit_up_x']:
                 if candidate in combined.columns:
                     limit_up_col = candidate
                     break
@@ -545,7 +546,7 @@ class Phase5SignalEngine:
         if final_signals.empty:
             return [], []
 
-        sort_ascending = self.config.signal_side != "top"
+        sort_ascending = self.config.allocation_sort == "asc"
         final_signals = final_signals.sort_values('combined_score', ascending=sort_ascending)
 
         position_sizing = []

@@ -235,6 +235,7 @@ def main() -> int:
         str(config.data_dir),
         start_date=load_start.strftime('%Y-%m-%d'),
         end_date=end_date.strftime('%Y-%m-%d'),
+        limit_up_pct=config.limit_up_pct,
     )
     if data.empty:
         raise ValueError("No data loaded for analysis")

@@ -55,7 +55,7 @@
   - 交易成本：來回 0.2%（`transaction_cost_pct=0.002`）  
 - IC 篩選條件：  
   - `min_ic_samples=30`（樣本不足不納入）  
-  - `ic_min_abs=0`、`ic_top_n=0`（目前未啟用額外 gating）  
+  - `ic_min_abs=0`、`ic_top_n=5`（只保留前 5 強因子）  
   - `use_absolute_ic=false`（保留 IC 正負號）  
 - 權重計算：  
   - 以 IC 值正負號加權、以 |IC| 總和正規化  
@@ -66,11 +66,11 @@
 - 以 IC 權重加總得到 `signal_score`。  
 - 另外再加上 profit bias（同樣用 z-score）：  
   - `momentum_momentum_5d` +0.15  
-  - `ranking_gap_percentile` +0.03  
+  - `ranking_gap_percentile` +0.06  
 
 ### 6) 訊號篩選（每日）
 - 排除漲停當日訊號（`exclude_limit_up=true`）。  
-  - 已測試關閉後績效顯著惡化（詳見 `optimized.md`），目前必須維持啟用。  
+  - 漲停門檻由 `execution.limit_up_pct` 控制（目前 0.09）。  
 - 排除處置股（`disposition_filter_enabled=true`）。  
 - 成交額門檻：`turnover >= 10M`。  
 - 依 `signal_rank_pct` 排名取 top 15% 做空訊號（`signal_side=top`）。  
@@ -81,10 +81,9 @@
 - 權重使用 rolling 180 交易日資料，但只在每 20 日更新一次。  
 - 因此每日清單會變動，但權重不一定每天重新估計。
 
-### 8) 資金分配（回測 vs 每日清單）
-- 回測使用 full allocation（round-robin 填滿 50 萬）邏輯。  
-- 每日訊號報告使用 `engine._calculate_position_sizing` 的等額分配邏輯。  
-  - 若要兩者一致，可調整每日清單的配置方法。
+### 8) 資金分配（回測與每日清單一致）
+- 兩者共用 `src/phase5/position_sizing.py` 的配置邏輯。  
+- 預設為 equal_budget_greedy + allocation_sort=desc（分數高到低）。  
 
 ## 資料來源
 - 日行情（parquet）：`/Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet`
@@ -101,9 +100,9 @@
 
 ## 回測輸出
 回測結果固定輸出為：
-- `logs/backtests/2024-2026/phase5_backtest_summary_20241004_20260102.json`
-- `logs/backtests/2024-2026/phase5_backtest_daily_20241004_20260102.csv`
-- `logs/backtests/2024-2026/phase5_backtest_trades_20241004_20260102.csv`
+- `logs/backtests/2025-2026/phase5_backtest_summary_20250704_20260102.json`
+- `logs/backtests/2025-2026/phase5_backtest_daily_20250704_20260102.csv`
+- `logs/backtests/2025-2026/phase5_backtest_trades_20250704_20260102.csv`
 
 ## 排程（每日晚間）
 Launchd plist：`com.sony.mlstock.overnight-signals.plist`  

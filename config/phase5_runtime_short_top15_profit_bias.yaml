@@ -37,6 +37,7 @@ phase5:
     lookback_trading_days: 60
   execution:
     transaction_cost_pct: 0.002
+    limit_up_pct: 0.09
     limit_up_delay_enabled: true
   signals:
     bottom_percentile: 15
@@ -55,6 +56,9 @@ phase5:
     max_position_value: 500000
     shares_per_position: 1000
     capital_mode: total_capital
+    allocation_mode: equal_budget_greedy
+    allocation_sort: desc
+    max_positions: null
   output:
     results_dir: logs/daily_signals
     report_encoding: utf-8

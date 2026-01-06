@@ -168,7 +168,7 @@ class Phase5Backtester:
                 })
                 continue
 
-            sort_ascending = self.config.signal_side != "top"
+            sort_ascending = self.config.allocation_sort == "asc"
             signals = signals.sort_values('combined_score', ascending=sort_ascending).copy()
             position_cap = self.config.max_position_value
             if use_total_capital:
