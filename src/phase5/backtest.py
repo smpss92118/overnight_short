@@ -89,7 +89,6 @@ class Phase5Backtester:
         last_weights = None
         capital_mode = self.config.capital_mode
         use_total_capital = capital_mode == "total_capital"
-
         if factors_df is not None:
             factor_cols = factor_cols or self.engine._resolve_factor_columns(factors_df)
 

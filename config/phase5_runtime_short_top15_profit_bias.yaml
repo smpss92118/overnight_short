@@ -30,7 +30,7 @@ phase5:
     use_absolute_ic: false
     target: short_return
     update_frequency_days: 20
-    top_n: 0
+    top_n: 5
     min_abs: 0.0
   factor_cache:
     cache_dir: logs/factor_cache
@@ -47,7 +47,7 @@ phase5:
       - factor: momentum_momentum_5d
         weight: 0.15
       - factor: ranking_gap_percentile
-        weight: 0.03
+        weight: 0.06
   signal_direction:
     side: top
   portfolio:

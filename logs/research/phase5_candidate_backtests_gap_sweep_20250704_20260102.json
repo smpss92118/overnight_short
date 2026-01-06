@@ -1,0 +1,42 @@
+{
+  "mom_015_gap_009": {
+    "momentum_weight": 0.15,
+    "gap_weight": 0.09,
+    "summary": {
+      "total_signals": 18048,
+      "total_trades": 419,
+      "win_rate_pct": 58.233890214797135,
+      "total_pnl_pct": 74.70892800000135,
+      "total_pnl_amount": 373544.64000000677,
+      "total_cost_amount": 58933140.0,
+      "annual_return_pct": 151.82782141935755,
+      "sharpe_ratio": 2.363357694434668,
+      "max_drawdown_pct": -27.76299999999989,
+      "avg_daily_trades": 3.379032258064516,
+      "avg_daily_signals": 145.5483870967742,
+      "avg_trade_return_pct": 0.25112167042560357,
+      "limit_up_delay_trades": 20,
+      "limit_up_delay_rate_pct": 4.77326968973747
+    }
+  },
+  "mom_015_gap_012": {
+    "momentum_weight": 0.15,
+    "gap_weight": 0.12,
+    "summary": {
+      "total_signals": 18048,
+      "total_trades": 416,
+      "win_rate_pct": 56.97115384615385,
+      "total_pnl_pct": 70.89945000000134,
+      "total_pnl_amount": 354497.2500000067,
+      "total_cost_amount": 58872260.0,
+      "annual_return_pct": 144.08597903226072,
+      "sharpe_ratio": 2.182487910779727,
+      "max_drawdown_pct": -26.065509999999893,
+      "avg_daily_trades": 3.3548387096774195,
+      "avg_daily_signals": 145.5483870967742,
+      "avg_trade_return_pct": 0.1557905993242342,
+      "limit_up_delay_trades": 21,
+      "limit_up_delay_rate_pct": 5.048076923076923
+    }
+  }
+}

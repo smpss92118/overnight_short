@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-01-05T20:00:49.727591",
+  "timestamp": "2026-01-05T23:24:23.974635",
   "config": {
     "data_dir": "/Users/sony/ml_stock/stock/data",
     "disposition_dir": "/Users/sony/ml_stock/stock/data/raw/disposition",
@@ -26,7 +26,7 @@
     "train_window_days": 180,
     "min_ic_samples": 30,
     "use_absolute_ic": false,
-    "ic_top_n": 0,
+    "ic_top_n": 5,
     "ic_min_abs": 0.0,
     "factor_cache_dir": "logs/factor_cache",
     "factor_cache_lookback_days": 60,
@@ -48,7 +48,7 @@
       },
       {
         "factor": "ranking_gap_percentile",
-        "weight": 0.03
+        "weight": 0.06
       }
     ],
     "max_portfolio_value": 500000.0,
@@ -62,407 +62,431 @@
     "date": "2026-01-05",
     "total_signals": 397,
     "final_signals": 60,
-    "avg_combined_score": -5.816785620202331e-17,
-    "avg_turnover": 1076.7939416666666
+    "avg_combined_score": -1.073868114498892e-16,
+    "avg_turnover": 1127.6207466666665
   },
   "excluded_signals": [
     {
-      "sid": "3163",
+      "sid": "6739",
       "name": "",
-      "price": 396.0,
-      "combined_score": 0.951522960413731,
-      "turnover": 5267.196,
+      "price": 782.0,
+      "combined_score": 0.8793988039194625,
+      "turnover": 573.206,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "6903",
+      "sid": "5274",
       "name": "",
-      "price": 232.5,
-      "combined_score": 0.9621030657595978,
-      "turnover": 481.275,
+      "price": 7105.0,
+      "combined_score": 0.9009215182769981,
+      "turnover": 2145.71,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "8091",
+      "sid": "8390",
       "name": "",
-      "price": 119.0,
-      "combined_score": 0.9871416068336659,
-      "turnover": 51.289,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "4741",
-      "name": "",
-      "price": 21.95,
-      "combined_score": 1.025209003862934,
-      "turnover": 24.16695,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "3289",
-      "name": "",
-      "price": 121.5,
-      "combined_score": 1.048345672640611,
-      "turnover": 612.9675,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "6588",
-      "name": "",
-      "price": 51.6,
-      "combined_score": 1.0653207523702388,
-      "turnover": 143.6544,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "8240",
-      "name": "",
-      "price": 38.7,
-      "combined_score": 1.077694278474024,
-      "turnover": 50.5035,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "8431",
-      "name": "",
-      "price": 76.7,
-      "combined_score": 1.0918146808232658,
-      "turnover": 1064.2892,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "3537",
-      "name": "",
-      "price": 52.7,
-      "combined_score": 1.10061521941202,
-      "turnover": 179.3908,
+      "price": 93.8,
+      "combined_score": 1.001336242476468,
+      "turnover": 189.476,
       "reason": "budget_exceeded"
     },
     {
       "sid": "7728",
       "name": "",
       "price": 590.0,
-      "combined_score": 1.1367933282005527,
+      "combined_score": 1.0137206705615225,
       "turnover": 302.67,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "5263",
+      "sid": "6588",
       "name": "",
-      "price": 117.0,
-      "combined_score": 1.138060965072151,
-      "turnover": 207.792,
+      "price": 51.6,
+      "combined_score": 1.0502395530628776,
+      "turnover": 143.6544,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "8358",
+      "sid": "8431",
       "name": "",
-      "price": 273.0,
-      "combined_score": 1.1528864894408168,
-      "turnover": 8751.561,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "8027",
-      "name": "",
-      "price": 112.0,
-      "combined_score": 1.1614195832232237,
-      "turnover": 607.936,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "3615",
-      "name": "",
-      "price": 25.3,
-      "combined_score": 1.1966450853777055,
-      "turnover": 73.4712,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "4749",
-      "name": "",
-      "price": 961.0,
-      "combined_score": 1.2154322719350479,
-      "turnover": 4193.804,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "3264",
-      "name": "",
-      "price": 125.5,
-      "combined_score": 1.2878927381016847,
-      "turnover": 2445.6185,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "3236",
-      "name": "",
-      "price": 31.5,
-      "combined_score": 1.2959696947216108,
-      "turnover": 689.913,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "5386",
-      "name": "",
-      "price": 89.8,
-      "combined_score": 1.3584074618322546,
-      "turnover": 312.3244,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "4130",
-      "name": "",
-      "price": 30.4,
-      "combined_score": 1.3902377454617745,
-      "turnover": 169.632,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "6187",
-      "name": "",
-      "price": 405.0,
-      "combined_score": 1.3973935078138793,
-      "turnover": 3392.28,
+      "price": 76.7,
+      "combined_score": 1.051161486042515,
+      "turnover": 1064.2892,
       "reason": "budget_exceeded"
     },
     {
       "sid": "6725",
       "name": "",
       "price": 290.0,
-      "combined_score": 1.448430768739914,
+      "combined_score": 1.0587230365513336,
       "turnover": 347.71,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "6485",
+      "sid": "4939",
       "name": "",
-      "price": 89.9,
-      "combined_score": 1.4531548890620558,
-      "turnover": 762.352,
+      "price": 38.25,
+      "combined_score": 1.0590555987586014,
+      "turnover": 389.19375,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "3219",
+      "sid": "8088",
       "name": "",
-      "price": 73.3,
-      "combined_score": 1.4620855819659395,
-      "turnover": 150.7048,
+      "price": 46.4,
+      "combined_score": 1.0699379853209439,
+      "turnover": 462.84,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "6207",
-      "name": "",
-      "price": 54.6,
-      "combined_score": 1.4840305656353125,
-      "turnover": 228.3372,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "3131",
-      "name": "",
-      "price": 1765.0,
-      "combined_score": 1.5152575746541856,
-      "turnover": 4802.565,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "5291",
+      "sid": "5452",
       "name": "",
       "price": 31.0,
-      "combined_score": 1.5544125871628467,
-      "turnover": 50.406,
+      "combined_score": 1.0756044797179123,
+      "turnover": 266.29,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "4772",
+      "sid": "3537",
       "name": "",
-      "price": 362.5,
-      "combined_score": 1.576846838374201,
-      "turnover": 3778.3375,
+      "price": 52.7,
+      "combined_score": 1.1085068561945461,
+      "turnover": 179.3908,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "6127",
+      "sid": "3357",
       "name": "",
-      "price": 38.2,
-      "combined_score": 1.5927196222782438,
-      "turnover": 1930.2078000000001,
+      "price": 163.0,
+      "combined_score": 1.125969939127152,
+      "turnover": 1415.166,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "3709",
+      "sid": "3236",
       "name": "",
-      "price": 55.8,
-      "combined_score": 1.6106412522333642,
-      "turnover": 452.9844,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "5228",
-      "name": "",
-      "price": 21.35,
-      "combined_score": 1.6242593696190133,
-      "turnover": 24.18955,
+      "price": 31.5,
+      "combined_score": 1.1274061641509212,
+      "turnover": 689.913,
       "reason": "budget_exceeded"
     },
     {
       "sid": "3689",
       "name": "",
       "price": 127.0,
-      "combined_score": 1.6309210353731405,
+      "combined_score": 1.1478649639681187,
       "turnover": 2349.754,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "3680",
-      "name": "",
-      "price": 408.0,
-      "combined_score": 1.6509137254444137,
-      "turnover": 2884.152,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "3623",
-      "name": "",
-      "price": 28.6,
-      "combined_score": 1.6546164949238804,
-      "turnover": 17.1314,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "6640",
-      "name": "",
-      "price": 718.0,
-      "combined_score": 1.6799173362374749,
-      "turnover": 827.136,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "4973",
-      "name": "",
-      "price": 38.7,
-      "combined_score": 1.7043860984417338,
-      "turnover": 175.8141,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "6124",
-      "name": "",
-      "price": 30.9,
-      "combined_score": 1.7186495926648506,
-      "turnover": 11.3712,
       "reason": "budget_exceeded"
     },
     {
       "sid": "3455",
       "name": "",
       "price": 122.0,
-      "combined_score": 1.7311680009559756,
+      "combined_score": 1.1489957177039338,
       "turnover": 828.746,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "5443",
+      "sid": "8038",
       "name": "",
-      "price": 100.0,
-      "combined_score": 1.7620477654752624,
-      "turnover": 1633.0,
+      "price": 49.5,
+      "combined_score": 1.1494777861780947,
+      "turnover": 59.103,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "3430",
+      "sid": "6593",
       "name": "",
-      "price": 71.5,
-      "combined_score": 1.7669203473992001,
-      "turnover": 336.765,
+      "price": 38.7,
+      "combined_score": 1.1576556819433261,
+      "turnover": 19.5435,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "6910",
+      "sid": "4741",
       "name": "",
-      "price": 39.0,
-      "combined_score": 1.7700924136526932,
-      "turnover": 45.669,
+      "price": 21.95,
+      "combined_score": 1.2142449378347422,
+      "turnover": 24.16695,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "5483",
+      "name": "",
+      "price": 112.5,
+      "combined_score": 1.2248355291981403,
+      "turnover": 1404.225,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "8299",
+      "name": "",
+      "price": 1470.0,
+      "combined_score": 1.2339559095895078,
+      "turnover": 12439.14,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "8091",
+      "name": "",
+      "price": 119.0,
+      "combined_score": 1.2548417938345298,
+      "turnover": 51.289,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "8027",
+      "name": "",
+      "price": 112.0,
+      "combined_score": 1.302525455025787,
+      "turnover": 607.936,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "5386",
+      "name": "",
+      "price": 89.8,
+      "combined_score": 1.3116068790287296,
+      "turnover": 312.3244,
       "reason": "budget_exceeded"
     },
     {
       "sid": "6727",
       "name": "",
       "price": 177.0,
-      "combined_score": 1.78970436868957,
+      "combined_score": 1.318997969945535,
       "turnover": 275.058,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "3491",
+      "sid": "6187",
       "name": "",
-      "price": 766.0,
-      "combined_score": 1.8492891312236726,
-      "turnover": 2700.15,
+      "price": 405.0,
+      "combined_score": 1.40295587619119,
+      "turnover": 3392.28,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "5245",
+      "sid": "3219",
       "name": "",
-      "price": 25.7,
-      "combined_score": 1.8535751747699718,
-      "turnover": 16.6793,
+      "price": 73.3,
+      "combined_score": 1.4849725600506083,
+      "turnover": 150.7048,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "5289",
+      "sid": "6127",
       "name": "",
-      "price": 592.0,
-      "combined_score": 1.8702266438105513,
-      "turnover": 4040.992,
-      "reason": "budget_exceeded"
-    },
-    {
-      "sid": "4563",
-      "name": "",
-      "price": 49.1,
-      "combined_score": 1.9256759861514883,
-      "turnover": 54.9429,
+      "price": 38.2,
+      "combined_score": 1.4966576365747728,
+      "turnover": 1930.2078000000001,
       "reason": "budget_exceeded"
     },
     {
       "sid": "7714",
       "name": "",
       "price": 167.0,
-      "combined_score": 1.9537608901498895,
+      "combined_score": 1.514039626477553,
       "turnover": 269.204,
       "reason": "budget_exceeded"
     },
     {
-      "sid": "6175",
+      "sid": "3131",
       "name": "",
-      "price": 55.1,
-      "combined_score": 1.97359187535248,
-      "turnover": 879.0654,
+      "price": 1765.0,
+      "combined_score": 1.6495986971509418,
+      "turnover": 4802.565,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "6124",
+      "name": "",
+      "price": 30.9,
+      "combined_score": 1.7173903405818596,
+      "turnover": 11.3712,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "3264",
+      "name": "",
+      "price": 125.5,
+      "combined_score": 1.721910449746868,
+      "turnover": 2445.6185,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "6485",
+      "name": "",
+      "price": 89.9,
+      "combined_score": 1.7325851753761152,
+      "turnover": 762.352,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "6640",
+      "name": "",
+      "price": 718.0,
+      "combined_score": 1.8229077473915165,
+      "turnover": 827.136,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "3491",
+      "name": "",
+      "price": 766.0,
+      "combined_score": 1.8497483525484344,
+      "turnover": 2700.15,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "4973",
+      "name": "",
+      "price": 38.7,
+      "combined_score": 1.957676478961414,
+      "turnover": 175.8141,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "3709",
+      "name": "",
+      "price": 55.8,
+      "combined_score": 1.9776350181974258,
+      "turnover": 452.9844,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "4749",
+      "name": "",
+      "price": 961.0,
+      "combined_score": 2.057682540113377,
+      "turnover": 4193.804,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "4772",
+      "name": "",
+      "price": 362.5,
+      "combined_score": 2.086073940803147,
+      "turnover": 3778.3375,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "5289",
+      "name": "",
+      "price": 592.0,
+      "combined_score": 2.1118092734306053,
+      "turnover": 4040.992,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "5443",
+      "name": "",
+      "price": 100.0,
+      "combined_score": 2.129103575905345,
+      "turnover": 1633.0,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "6910",
+      "name": "",
+      "price": 39.0,
+      "combined_score": 2.2601876318010716,
+      "turnover": 45.669,
       "reason": "budget_exceeded"
     },
     {
       "sid": "3360",
       "name": "",
       "price": 15.75,
-      "combined_score": 1.9819711538110836,
+      "combined_score": 2.3025983412842015,
       "turnover": 120.8025,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "5291",
+      "name": "",
+      "price": 31.0,
+      "combined_score": 2.4017500458754424,
+      "turnover": 50.406,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "6175",
+      "name": "",
+      "price": 55.1,
+      "combined_score": 2.4378819789659407,
+      "turnover": 879.0654,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "4563",
+      "name": "",
+      "price": 49.1,
+      "combined_score": 2.484625820930208,
+      "turnover": 54.9429,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "6207",
+      "name": "",
+      "price": 54.6,
+      "combined_score": 2.4968255225839044,
+      "turnover": 228.3372,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "3430",
+      "name": "",
+      "price": 71.5,
+      "combined_score": 2.8251266583696504,
+      "turnover": 336.765,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "3680",
+      "name": "",
+      "price": 408.0,
+      "combined_score": 2.889694747213791,
+      "turnover": 2884.152,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "5245",
+      "name": "",
+      "price": 25.7,
+      "combined_score": 2.9257919129489562,
+      "turnover": 16.6793,
       "reason": "budget_exceeded"
     },
     {
       "sid": "6259",
       "name": "",
       "price": 18.6,
-      "combined_score": 2.0297534001684268,
+      "combined_score": 2.969749828751818,
       "turnover": 29.146200000000004,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "5228",
+      "name": "",
+      "price": 21.35,
+      "combined_score": 3.303320897572195,
+      "turnover": 24.18955,
+      "reason": "budget_exceeded"
+    },
+    {
+      "sid": "3623",
+      "name": "",
+      "price": 28.6,
+      "combined_score": 3.868987696639683,
+      "turnover": 17.1314,
       "reason": "budget_exceeded"
     },
     {
       "sid": "6461",
       "name": "",
       "price": 21.5,
-      "combined_score": 2.363364254814379,
+      "combined_score": 4.2426985177877246,
       "turnover": 64.7365,
       "reason": "budget_exceeded"
     },
@@ -470,7 +494,7 @@
       "sid": "5351",
       "name": "",
       "price": 61.3,
-      "combined_score": 2.969910466614972,
+      "combined_score": 4.583405185377358,
       "turnover": 2873.4375,
       "reason": "budget_exceeded"
     }
