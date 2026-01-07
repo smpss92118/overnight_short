@@ -72,6 +72,7 @@ class Phase5SignalEngine:
             start_date=start_date,
             end_date=end_date,
             limit_up_pct=self.config.limit_up_pct,
+            traditional_limit_up_pct=self.config.traditional_limit_up_pct,
         )
 
         data['date'] = pd.to_datetime(data['date'])

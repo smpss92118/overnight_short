@@ -139,7 +139,8 @@ def prepare_backtest_data(
     data_dir: str,
     start_date: str,
     end_date: str,
-    limit_up_pct: float = 0.097,
+    limit_up_pct: float = 0.09,
+    traditional_limit_up_pct: float = 0.097,
 ) -> pd.DataFrame:
     """
     準備回測所需的數據
@@ -148,6 +149,8 @@ def prepare_backtest_data(
         data_dir: 資料目錄路徑
         start_date: 開始日期
         end_date: 結束日期
+        limit_up_pct: 日內漲停門檻（用於過濾訊號）
+        traditional_limit_up_pct: 傳統漲停門檻（用於回測延後回補）
 
     Returns:
         準備好的回測數據 DataFrame
@@ -174,7 +177,7 @@ def prepare_backtest_data(
 
     # 傳統漲停：用於回測延後回補判斷（相對前一日收盤價的漲幅）
     df['traditional_pct_change'] = (df['close'] - df['prev_close']) / df['prev_close']
-    df['is_limit_up_traditional'] = df['traditional_pct_change'] >= 0.097
+    df['is_limit_up_traditional'] = df['traditional_pct_change'] >= traditional_limit_up_pct
 
     # 保留舊欄位名稱作為向後相容（指向日內漲停）
     df['is_limit_up'] = df['is_limit_up_intraday']

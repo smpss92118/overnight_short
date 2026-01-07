@@ -37,7 +37,8 @@ phase5:
     lookback_trading_days: 60
   execution:
     transaction_cost_pct: 0.002
-    limit_up_pct: 0.09
+    limit_up_pct: 0.09  # 日內漲停門檻（過濾訊號用）
+    traditional_limit_up_pct: 0.097  # 傳統漲停門檻（回測延後回補用）
     limit_up_delay_enabled: true
   signals:
     bottom_percentile: 15

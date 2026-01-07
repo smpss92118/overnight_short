@@ -20,7 +20,8 @@ class Phase5Config:
     factor_cache_dir: Path
     factor_cache_lookback_days: int
     transaction_cost_pct: float
-    limit_up_pct: float
+    limit_up_pct: float  # 日內漲停門檻（過濾訊號用）
+    traditional_limit_up_pct: float  # 傳統漲停門檻（回測延後回補用）
     limit_up_delay_enabled: bool
     ic_target: str
     ic_update_frequency_days: int
@@ -88,7 +89,8 @@ def load_phase5_config(project_root: Path, config_path: Path = None) -> Phase5Co
         factor_cache_dir=Path(cache_cfg.get("cache_dir", "logs/factor_cache")),
         factor_cache_lookback_days=int(cache_cfg.get("lookback_trading_days", 60)),
         transaction_cost_pct=float(execution_cfg.get("transaction_cost_pct", 0.0)),
-        limit_up_pct=float(execution_cfg.get("limit_up_pct", 0.097)),
+        limit_up_pct=float(execution_cfg.get("limit_up_pct", 0.09)),
+        traditional_limit_up_pct=float(execution_cfg.get("traditional_limit_up_pct", 0.097)),
         limit_up_delay_enabled=bool(execution_cfg.get("limit_up_delay_enabled", True)),
         ic_target=str(ic_cfg.get("target", "next_return")),
         ic_update_frequency_days=int(ic_cfg.get("update_frequency_days", 1)),
