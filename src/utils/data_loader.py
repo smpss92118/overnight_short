@@ -163,12 +163,21 @@ def prepare_backtest_data(
     # 計算成交值（百萬元）；volume 為「張」（1000股）
     df['turnover'] = (df['volume'] * 1_000 * df['close']) / 1_000_000
 
-    # 計算漲停標記 (以當日開盤價為基準)
+    # 計算漲停標記
     df['pct_change'] = (df['close'] - df['open']) / df['open']
-    df['is_limit_up'] = df['pct_change'] >= limit_up_pct
 
-    # 計算前一日收盤價（用於計算隔日開盤缺口）
+    # 日內漲停：用於過濾訊號（當日開盤到收盤的漲幅）
+    df['is_limit_up_intraday'] = df['pct_change'] >= limit_up_pct
+
+    # 計算前一日收盤價（用於計算隔日開盤缺口和傳統漲停）
     df['prev_close'] = df.groupby('sid')['close'].shift(1)
+
+    # 傳統漲停：用於回測延後回補判斷（相對前一日收盤價的漲幅）
+    df['traditional_pct_change'] = (df['close'] - df['prev_close']) / df['prev_close']
+    df['is_limit_up_traditional'] = df['traditional_pct_change'] >= 0.097
+
+    # 保留舊欄位名稱作為向後相容（指向日內漲停）
+    df['is_limit_up'] = df['is_limit_up_intraday']
 
     # 檢查交易日期連續性（按股票）
     df['date_diff'] = df.groupby('sid')['date'].diff().dt.days

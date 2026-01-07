@@ -404,7 +404,8 @@ class Phase5Backtester:
             if day_df is None or sid not in day_df.index:
                 return None, None, delay_count
             row = day_df.loc[sid]
-            is_limit_up = bool(row.get('is_limit_up', False))
+            # 使用傳統漲停判斷是否需要延後回補
+            is_limit_up = bool(row.get('is_limit_up_traditional', False))
             if is_limit_up and self.config.limit_up_delay_enabled:
                 delay_count += 1
                 cover_idx += 1

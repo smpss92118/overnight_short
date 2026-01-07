@@ -297,12 +297,12 @@ class Phase5SignalEngine:
         return weights
 
     def _get_tradeable_pairs(self, train_data: pd.DataFrame) -> pd.DataFrame:
-        eligible = train_data[['sid', 'date', 'turnover', 'is_limit_up']].copy()
+        eligible = train_data[['sid', 'date', 'turnover', 'is_limit_up_intraday']].copy()
 
         eligible = eligible[eligible['turnover'] >= self.config.min_turnover_millions]
 
-        if self.config.exclude_limit_up and 'is_limit_up' in eligible.columns:
-            eligible = eligible[eligible['is_limit_up'] == False]
+        if self.config.exclude_limit_up and 'is_limit_up_intraday' in eligible.columns:
+            eligible = eligible[eligible['is_limit_up_intraday'] == False]
 
         if self.config.disposition_filter_enabled:
             mask = pd.Series(True, index=eligible.index)
@@ -325,7 +325,7 @@ class Phase5SignalEngine:
         target_ts = pd.Timestamp(target_date.date())
         data['date'] = pd.to_datetime(data['date'])
 
-        daily_data = data[data['date'] == target_ts][['sid', 'name', 'date', 'turnover', 'is_limit_up']].copy()
+        daily_data = data[data['date'] == target_ts][['sid', 'name', 'date', 'turnover', 'is_limit_up_intraday']].copy()
         daily_factors = factors_df[factors_df['date'] == target_ts].copy()
 
         if daily_factors.empty:
@@ -335,12 +335,12 @@ class Phase5SignalEngine:
 
         if self.config.exclude_limit_up:
             limit_up_col = None
-            for candidate in ['is_limit_up_y', 'is_limit_up', 'is_limit_up_x']:
+            for candidate in ['is_limit_up_intraday_y', 'is_limit_up_intraday', 'is_limit_up_intraday_x']:
                 if candidate in combined.columns:
                     limit_up_col = candidate
                     break
             if limit_up_col is None:
-                logger.warning("is_limit_up column missing; skipping limit-up filter")
+                logger.warning("is_limit_up_intraday column missing; skipping limit-up filter")
             else:
                 combined = combined[combined[limit_up_col] == False]
 

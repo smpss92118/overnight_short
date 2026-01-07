@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-01-06T21:08:52.365807",
+  "timestamp": "2026-01-06T21:30:52.920591",
   "config": {
     "data_dir": "/Users/sony/ml_stock/stock/data",
     "disposition_dir": "/Users/sony/ml_stock/stock/data/raw/disposition",
@@ -31,7 +31,7 @@
     "factor_cache_dir": "logs/factor_cache",
     "factor_cache_lookback_days": 60,
     "transaction_cost_pct": 0.002,
-    "limit_up_pct": 0.085,
+    "limit_up_pct": 0.09,
     "limit_up_delay_enabled": true,
     "ic_target": "short_return",
     "ic_update_frequency_days": 20,
@@ -57,6 +57,7 @@
     "shares_per_position": 1000,
     "capital_mode": "total_capital",
     "allocation_mode": "equal_budget_greedy",
+    "allocation_sort": "desc",
     "max_positions": null,
     "results_dir": "logs/daily_signals",
     "report_encoding": "utf-8"
@@ -65,14 +66,14 @@
     "date": "2026-01-05",
     "total_signals": 397,
     "final_signals": 60,
-    "avg_combined_score": -9.843791049573176e-17,
+    "avg_combined_score": -1.0291236097281049e-16,
     "avg_turnover": 1127.6207466666665,
     "score_stats_final": {
       "count": 60,
-      "mean": 1.7305001425584554,
-      "std": 0.8672763594330068,
-      "min": 0.8573406212351133,
-      "max": 4.6279675625947885,
+      "mean": 1.7280209918852587,
+      "std": 0.863018197661978,
+      "min": 0.857872562410295,
+      "max": 4.614916718286605,
       "bucket_step": 1.0,
       "buckets": [
         {
@@ -103,7 +104,7 @@
       "sid": "5289",
       "name": "",
       "price": 592.0,
-      "combined_score": 2.1168546731690645,
+      "combined_score": 2.1153345682496845,
       "turnover": 4040.992,
       "reason": "min_lot_exceeds_cap"
     },
@@ -111,7 +112,7 @@
       "sid": "4749",
       "name": "",
       "price": 961.0,
-      "combined_score": 2.079924732600816,
+      "combined_score": 2.0740049772534936,
       "turnover": 4193.804,
       "reason": "min_lot_exceeds_cap"
     },
@@ -119,7 +120,7 @@
       "sid": "3491",
       "name": "",
       "price": 766.0,
-      "combined_score": 1.8532192310885074,
+      "combined_score": 1.8521407763209394,
       "turnover": 2700.15,
       "reason": "min_lot_exceeds_cap"
     },
@@ -127,7 +128,7 @@
       "sid": "6640",
       "name": "",
       "price": 718.0,
-      "combined_score": 1.8267819932642282,
+      "combined_score": 1.8259236281128521,
       "turnover": 827.136,
       "reason": "min_lot_exceeds_cap"
     },
@@ -135,7 +136,7 @@
       "sid": "3131",
       "name": "",
       "price": 1765.0,
-      "combined_score": 1.6549611038823555,
+      "combined_score": 1.6536594019631896,
       "turnover": 4802.565,
       "reason": "min_lot_exceeds_cap"
     },
@@ -143,7 +144,7 @@
       "sid": "8299",
       "name": "",
       "price": 1470.0,
-      "combined_score": 1.2491751635465702,
+      "combined_score": 1.2454624437237205,
       "turnover": 12439.14,
       "reason": "min_lot_exceeds_cap"
     },
@@ -151,7 +152,7 @@
       "sid": "7728",
       "name": "",
       "price": 590.0,
-      "combined_score": 1.0033539844164245,
+      "combined_score": 1.0050925136771758,
       "turnover": 302.67,
       "reason": "min_lot_exceeds_cap"
     },
@@ -159,7 +160,7 @@
       "sid": "5274",
       "name": "",
       "price": 7105.0,
-      "combined_score": 0.905110866486718,
+      "combined_score": 0.904155863819591,
       "turnover": 2145.71,
       "reason": "min_lot_exceeds_cap"
     },
@@ -167,7 +168,7 @@
       "sid": "6739",
       "name": "",
       "price": 782.0,
-      "combined_score": 0.8804961949567419,
+      "combined_score": 0.8804508308815453,
       "turnover": 573.206,
       "reason": "min_lot_exceeds_cap"
     }

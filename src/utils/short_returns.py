@@ -33,7 +33,8 @@ def compute_short_returns(
 
         open_prices = sub['open'].to_numpy()
         close_prices = sub['close'].to_numpy()
-        is_limit_up = sub['is_limit_up'].fillna(False).to_numpy()
+        # 使用傳統漲停判斷是否需要延後回補
+        is_limit_up = sub['is_limit_up_traditional'].fillna(False).to_numpy()
 
         n = len(sub)
         if n < 2:
