@@ -2,7 +2,7 @@ phase5:
   data:
     data_dir: /Users/sony/ml_stock/stock/data
     disposition_dir: /Users/sony/ml_stock/stock/data/raw/disposition
-    lookback_calendar_days: 900
+    lookback_calendar_days: 0
   universe:
     sid_regex: "^[1-9][0-9]{3}$"
   disposition_filter:
@@ -10,20 +10,20 @@ phase5:
   factors:
     names:
       - hybrid_turnover_volatility_interaction
+      - hybrid_turnover_momentum_interaction
       - price_position_gap_log
       - price_position_gap_abs
+      - ranking_gap_percentile
+      - price_position_gap
+      - turnover_turnover_change_1d
+      - turnover_turnover_log
+      - turnover_turnover_rank_cross_section
+      - ranking_turnover_percentile
+      - turnover_turnover_abs
       - volatility_volatility_parkinson
-      - volatility_volatility_intraday
-      - volatility_volatility_intraday_log
       - volatility_volatility_rank_cross_section
       - ranking_volatility_percentile
-      - volatility_volatility_5d
-      - momentum_momentum_5d
-      - hybrid_turnover_momentum_interaction
-      - price_position_gap
-      - ranking_gap_percentile
-      - momentum_momentum_1d
-      - ranking_momentum_rank_cross_section
+      - volatility_volatility_intraday
   ic_weighting:
     train_window_days: 180
     min_ic_samples: 30

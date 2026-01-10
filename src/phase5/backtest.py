@@ -42,6 +42,7 @@ class Phase5Backtester:
         ic_cache: Dict[pd.Timestamp, Dict[str, float]] | None = None,
         factors_df: pd.DataFrame | None = None,
         factor_cols: List[str] | None = None,
+        return_details: bool = False,
     ) -> Dict:
         data = data.copy()
         data['date'] = pd.to_datetime(data['date'])
@@ -320,6 +321,8 @@ class Phase5Backtester:
         if save_results:
             self._save_results(actual_start_date.to_pydatetime(), end_date, summary, daily_results, trade_records)
 
+        if return_details:
+            return summary, daily_results, trade_records, trade_returns, trade_pnls
         return summary
 
     def _summarize(

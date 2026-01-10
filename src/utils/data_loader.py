@@ -137,7 +137,7 @@ class DataLoader:
 
 def prepare_backtest_data(
     data_dir: str,
-    start_date: str,
+    start_date: Optional[str],
     end_date: str,
     limit_up_pct: float = 0.09,
     traditional_limit_up_pct: float = 0.097,

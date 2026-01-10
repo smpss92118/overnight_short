@@ -64,7 +64,10 @@ class Phase5SignalEngine:
 
     def _load_data(self, target_date: datetime) -> pd.DataFrame:
         end_date = target_date.strftime("%Y-%m-%d")
-        start_date = (target_date - timedelta(days=self.config.lookback_calendar_days)).strftime("%Y-%m-%d")
+        if self.config.lookback_calendar_days <= 0:
+            start_date = None
+        else:
+            start_date = (target_date - timedelta(days=self.config.lookback_calendar_days)).strftime("%Y-%m-%d")
 
         logger.info("Loading data from %s", self.config.data_dir)
         data = prepare_backtest_data(

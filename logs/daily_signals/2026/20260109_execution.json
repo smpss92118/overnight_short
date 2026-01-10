@@ -1,0 +1,45 @@
+{
+  "date": "2026-01-09",
+  "timestamp": "2026-01-09T23:58:58.836427",
+  "portfolio": {
+    "max_value": 500000.0,
+    "total_cost": 496800.0,
+    "available_cash": 3200.0,
+    "num_positions": 3
+  },
+  "positions": [
+    {
+      "rank": 1,
+      "sid": "4130",
+      "name": "",
+      "price": 33.25,
+      "combined_score": 4.400080220870159,
+      "num_positions": 5,
+      "total_shares": 5000,
+      "position_cost": 166250.0,
+      "turnover": 151.8195
+    },
+    {
+      "rank": 2,
+      "sid": "8105",
+      "name": "",
+      "price": 14.55,
+      "combined_score": 3.9158493798726455,
+      "num_positions": 13,
+      "total_shares": 13000,
+      "position_cost": 189150.0,
+      "turnover": 404.8683
+    },
+    {
+      "rank": 3,
+      "sid": "3230",
+      "name": "",
+      "price": 35.35,
+      "combined_score": 3.82976039663909,
+      "num_positions": 4,
+      "total_shares": 4000,
+      "position_cost": 141400.0,
+      "turnover": 58.9638
+    }
+  ]
+}

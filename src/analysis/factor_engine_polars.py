@@ -76,6 +76,52 @@ class PolarsFactorEngine:
         ])
 
         df = df.with_columns([
+            ((pl.col('close') - pl.col('open')) / (pl.col('high') - pl.col('low') + 1e-8))
+            .alias('supply_demand_body_ratio'),
+            ((pl.col('close') - pl.col('low')) / (pl.col('high') - pl.col('low') + 1e-8))
+            .alias('supply_demand_clv'),
+            (pl.col('daily_pct_change').abs() / ((pl.col('high') - pl.col('low')) / (pl.col('open') + 1e-8) + 1e-8))
+            .alias('supply_demand_efficiency'),
+            ((pl.col('high') - pl.col('low')) / (pl.col('daily_pct_change').abs() + 1e-8))
+            .alias('supply_demand_entropy'),
+            ((pl.col('high') - pl.max_horizontal(pl.col('open'), pl.col('close')))
+             / (pl.col('high') - pl.col('low') + 1e-8))
+            .alias('supply_demand_upper_wick_ratio'),
+            ((pl.min_horizontal(pl.col('open'), pl.col('close')) - pl.col('low'))
+             / (pl.col('high') - pl.col('low') + 1e-8))
+            .alias('supply_demand_lower_wick_ratio'),
+        ])
+
+        df = df.with_columns([
+            pl.col('gap').alias('supply_demand_gap_pct'),
+            (pl.col('gap') * pl.col('daily_pct_change')).alias('supply_demand_gap_reversal'),
+            (pl.col('gap') / (pl.col('gap').rolling_std(5, min_samples=3).over('sid') + 1e-8))
+            .alias('supply_demand_gap_zscore_5d'),
+        ])
+
+        df = df.with_columns([
+            (pl.col('volume') / (pl.col('vol_ma3') + 1e-8)).alias('supply_demand_volume_ratio_3d'),
+            (pl.col('volume') / (pl.col('vol_ma5') + 1e-8)).alias('supply_demand_volume_ratio_5d'),
+            (pl.col('turnover') / (pl.col('turnover_ma3') + 1e-8)).alias('supply_demand_turnover_ratio_3d'),
+            (pl.col('turnover') / (pl.col('turnover_ma5') + 1e-8)).alias('supply_demand_turnover_ratio_5d'),
+        ])
+
+        df = df.with_columns([
+            (pl.col('daily_pct_change').sign() * pl.col('supply_demand_volume_ratio_3d'))
+            .alias('supply_demand_volume_price_divergence'),
+            (
+                pl.col('daily_pct_change').sign()
+                * pl.col('supply_demand_efficiency')
+                * pl.col('supply_demand_volume_ratio_3d')
+            ).alias('supply_demand_residual_impulse'),
+            (
+                (1 - pl.col('supply_demand_clv'))
+                * pl.col('supply_demand_entropy')
+                * pl.col('supply_demand_volume_ratio_3d')
+            ).alias('supply_demand_hooke_compression'),
+        ])
+
+        df = df.with_columns([
             pl.col('close_position').pct_change().over('sid').alias('pct_change_position'),
         ])
         df = df.with_columns([
@@ -173,6 +219,13 @@ class PolarsFactorEngine:
             'price_position_gap', 'price_position_gap_abs', 'price_position_gap_log',
             'price_position_is_high_extreme', 'price_position_is_low_extreme',
             'price_position_up_ratio', 'price_position_down_ratio', 'price_position_pct_change_rank',
+            'supply_demand_body_ratio', 'supply_demand_clv', 'supply_demand_efficiency',
+            'supply_demand_entropy', 'supply_demand_upper_wick_ratio', 'supply_demand_lower_wick_ratio',
+            'supply_demand_gap_pct', 'supply_demand_gap_reversal', 'supply_demand_gap_zscore_5d',
+            'supply_demand_volume_ratio_3d', 'supply_demand_volume_ratio_5d',
+            'supply_demand_turnover_ratio_3d', 'supply_demand_turnover_ratio_5d',
+            'supply_demand_volume_price_divergence', 'supply_demand_residual_impulse',
+            'supply_demand_hooke_compression',
             'momentum_momentum_1d', 'momentum_momentum_5d', 'momentum_momentum_20d',
             'momentum_momentum_acceleration', 'momentum_prev_momentum_1d',
             'momentum_is_limit_up_flag',
@@ -191,8 +244,10 @@ class PolarsFactorEngine:
 
     def _compute_basic_metrics(self, df: pl.DataFrame) -> pl.DataFrame:
         df = df.with_columns([
+            pl.col('volume').rolling_mean(3, min_samples=1).over('sid').alias('vol_ma3'),
             pl.col('volume').rolling_mean(5, min_samples=1).over('sid').alias('vol_ma5'),
             pl.col('volume').rolling_mean(20, min_samples=1).over('sid').alias('vol_ma20'),
+            pl.col('turnover').rolling_mean(3, min_samples=1).over('sid').alias('turnover_ma3'),
             pl.col('turnover').rolling_mean(5, min_samples=1).over('sid').alias('turnover_ma5'),
             pl.col('turnover').rolling_mean(20, min_samples=1).over('sid').alias('turnover_ma20'),
         ])

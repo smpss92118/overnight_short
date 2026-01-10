@@ -1,0 +1,177 @@
+{
+  "timestamp": "2026-01-09T23:58:58.832927",
+  "config": {
+    "data_dir": "/Users/sony/ml_stock/stock/data",
+    "disposition_dir": "/Users/sony/ml_stock/stock/data/raw/disposition",
+    "lookback_calendar_days": 900,
+    "sid_regex": "^[1-9][0-9]{3}$",
+    "disposition_filter_enabled": true,
+    "factor_names": [
+      "hybrid_turnover_volatility_interaction",
+      "hybrid_turnover_momentum_interaction",
+      "price_position_gap_log",
+      "price_position_gap_abs",
+      "ranking_gap_percentile",
+      "price_position_gap",
+      "turnover_turnover_change_1d",
+      "turnover_turnover_log",
+      "turnover_turnover_rank_cross_section",
+      "ranking_turnover_percentile",
+      "turnover_turnover_abs",
+      "volatility_volatility_parkinson",
+      "volatility_volatility_rank_cross_section",
+      "ranking_volatility_percentile",
+      "volatility_volatility_intraday"
+    ],
+    "train_window_days": 180,
+    "min_ic_samples": 30,
+    "use_absolute_ic": false,
+    "ic_top_n": 5,
+    "ic_min_abs": 0.0,
+    "factor_cache_dir": "logs/factor_cache",
+    "factor_cache_lookback_days": 60,
+    "transaction_cost_pct": 0.002,
+    "limit_up_pct": 0.09,
+    "traditional_limit_up_pct": 0.097,
+    "limit_up_delay_enabled": true,
+    "ic_target": "short_return",
+    "ic_update_frequency_days": 20,
+    "bottom_percentile": 15.0,
+    "signal_side": "top",
+    "min_turnover_millions": 10.0,
+    "exclude_limit_up": true,
+    "selected_rank_pct_min": null,
+    "selected_rank_pct_max": null,
+    "delay_risk_filters": [],
+    "score_adjustments": [
+      {
+        "factor": "momentum_momentum_5d",
+        "weight": 0.15
+      },
+      {
+        "factor": "ranking_gap_percentile",
+        "weight": 0.06
+      }
+    ],
+    "max_portfolio_value": 500000.0,
+    "max_position_value": 500000.0,
+    "shares_per_position": 1000,
+    "capital_mode": "total_capital",
+    "allocation_mode": "equal_budget_greedy",
+    "allocation_sort": "desc",
+    "max_positions": null,
+    "results_dir": "logs/daily_signals",
+    "report_encoding": "utf-8"
+  },
+  "stats": {
+    "date": "2026-01-09",
+    "total_signals": 985,
+    "final_signals": 148,
+    "avg_combined_score": 2.0198169138358178e-16,
+    "avg_turnover": 1959.9258485135135,
+    "score_stats_final": {
+      "count": 148,
+      "mean": 1.543734315383053,
+      "std": 0.7429624068315911,
+      "min": 0.7642932934045564,
+      "max": 4.400080220870159,
+      "bucket_step": 1.0,
+      "buckets": [
+        {
+          "range": "[0, 1)",
+          "count": 42
+        },
+        {
+          "range": "[1, 2)",
+          "count": 79
+        },
+        {
+          "range": "[2, 3)",
+          "count": 17
+        },
+        {
+          "range": "[3, 4)",
+          "count": 9
+        },
+        {
+          "range": "[4, 5)",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "excluded_signals": [
+    {
+      "sid": "5269",
+      "name": "",
+      "price": 1400.0,
+      "combined_score": 2.003644087824821,
+      "turnover": 5387.2,
+      "reason": "min_lot_exceeds_cap"
+    },
+    {
+      "sid": "6515",
+      "name": "",
+      "price": 3490.0,
+      "combined_score": 1.9951895056476143,
+      "turnover": 6212.2,
+      "reason": "min_lot_exceeds_cap"
+    },
+    {
+      "sid": "8996",
+      "name": "",
+      "price": 635.0,
+      "combined_score": 1.9756079963459607,
+      "turnover": 6025.515,
+      "reason": "min_lot_exceeds_cap"
+    },
+    {
+      "sid": "6669",
+      "name": "",
+      "price": 4240.0,
+      "combined_score": 1.9188677347678351,
+      "turnover": 22433.84,
+      "reason": "min_lot_exceeds_cap"
+    },
+    {
+      "sid": "3533",
+      "name": "",
+      "price": 1410.0,
+      "combined_score": 1.4399962423252788,
+      "turnover": 4072.08,
+      "reason": "min_lot_exceeds_cap"
+    },
+    {
+      "sid": "6223",
+      "name": "",
+      "price": 2230.0,
+      "combined_score": 1.199486636235253,
+      "turnover": 5412.21,
+      "reason": "min_lot_exceeds_cap"
+    },
+    {
+      "sid": "3491",
+      "name": "",
+      "price": 780.0,
+      "combined_score": 1.198967292349218,
+      "turnover": 2907.84,
+      "reason": "min_lot_exceeds_cap"
+    },
+    {
+      "sid": "6640",
+      "name": "",
+      "price": 753.0,
+      "combined_score": 0.9846086575611235,
+      "turnover": 936.732,
+      "reason": "min_lot_exceeds_cap"
+    },
+    {
+      "sid": "3008",
+      "name": "",
+      "price": 2530.0,
+      "combined_score": 0.9807195274196382,
+      "turnover": 6201.03,
+      "reason": "min_lot_exceeds_cap"
+    }
+  ]
+}

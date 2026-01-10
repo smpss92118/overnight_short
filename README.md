@@ -1,118 +1,80 @@
-# Overnight Phase 5 (繁體中文)
+# Overnight Phase 5（繁體中文）
 
-此專案提供 Phase 5 的每日做空訊號與回測流程，並套用真實交易條件（處置過濾、流動性門檻、交易成本、漲停延後回補等）。
+此專案是「Phase 5 隔日做空訊號系統」，專注於每日訊號產出與可重現的回測流程，並套用真實交易限制（處置過濾、流動性門檻、交易成本、漲停延後回補）。目前已精簡專案，只保留日常必須的程式與文件。
 
-## 目前策略設定（重要）
-- Runtime 設定檔：`config/phase5_runtime_short_top15_profit_bias.yaml`
-- 核心邏輯：`src/phase5/engine.py`
+## 目前採用設定
+- 主要設定檔：`config/phase5_runtime_short_top15_profit_bias.yaml`
+- 預設設定檔：`config/phase5_runtime.yaml`（與主要設定內容一致）
+- 核心引擎：`src/phase5/engine.py`
 - 回測引擎：`src/phase5/backtest.py`
-- 因子計算：`src/analysis/factor_engine_polars.py`
-- 做空報酬計算：`src/utils/short_returns.py`
-- 每日訊號流程：`src/pipeline/phase5_daily_signal.py`
-- 回測流程：`src/pipeline/phase5_backtest.py`
-
-## 策略邏輯詳解（依程式碼）
-### 1) 資料載入與 Universe
-- 每次執行會載入 `lookback_calendar_days=900` 日資料（`prepare_backtest_data`）。  
-- 股票代碼限制：`^[1-9][0-9]{3}$`（四位數、1~9 開頭）。  
-- 日行情欄位包含 `open/close/turnover/is_limit_up` 等，用於篩選與報酬計算。
-
-### 2) 因子計算與快取（rolling）
-- 因子由 `PolarsFactorEngine.generate_all_factors()` 計算。  
-- 每日快取到 `logs/factor_cache/factors_YYYYMMDD.parquet`。  
-- 若快取缺失，會用 `lookback_trading_days=60` 的區間重新計算並補齊。
-
-### 3) 因子清單與「可用因子」選擇
-- 目前設定檔中的 15 個因子（`phase5.factors.names`）：  
-  - `hybrid_turnover_volatility_interaction`  
-  - `price_position_gap_log`  
-  - `price_position_gap_abs`  
-  - `volatility_volatility_parkinson`  
-  - `volatility_volatility_intraday`  
-  - `volatility_volatility_intraday_log`  
-  - `volatility_volatility_rank_cross_section`  
-  - `ranking_volatility_percentile`  
-  - `volatility_volatility_5d`  
-  - `momentum_momentum_5d`  
-  - `hybrid_turnover_momentum_interaction`  
-  - `price_position_gap`  
-  - `ranking_gap_percentile`  
-  - `momentum_momentum_1d`  
-  - `ranking_momentum_rank_cross_section`  
-- 實際使用因子 = 設定清單 ∩ 因子快取可用欄位。  
-- 若缺失會被跳過並記錄 warning。
-
-### 4) Rolling IC 權重計算
-- 使用 `train_window_days=180` 交易日滾動計算 IC。  
-- 權重更新頻率：`update_frequency_days=20`（約每 20 個交易日更新一次）。  
-- 權重日期的計算方式：  
-  - `weight_date = target_date - (target_idx % 20)`  
-  - 因此權重不一定每天重算，但每個交易日都會使用「最近一次更新的權重」。  
-- IC 目標：`short_return`（做空報酬），由 `compute_short_returns` 計算：  
-  - 進場：T+1 開盤價  
-  - 回補：T+1 收盤價  
-  - 若遇漲停，延後到非漲停日回補  
-  - 交易成本：來回 0.2%（`transaction_cost_pct=0.002`）  
-- IC 篩選條件：  
-  - `min_ic_samples=30`（樣本不足不納入）  
-  - `ic_min_abs=0`、`ic_top_n=5`（只保留前 5 強因子）  
-  - `use_absolute_ic=false`（保留 IC 正負號）  
-- 權重計算：  
-  - 以 IC 值正負號加權、以 |IC| 總和正規化  
-  - 若全部無效，退回等權重
-
-### 5) 訊號分數計算與權重調整
-- 每個因子先做當日橫斷面 z-score。  
-- 以 IC 權重加總得到 `signal_score`。  
-- 另外再加上 profit bias（同樣用 z-score）：  
-  - `momentum_momentum_5d` +0.15  
-  - `ranking_gap_percentile` +0.06  
-
-### 6) 訊號篩選（每日）
-- 排除漲停當日訊號（`exclude_limit_up=true`）。  
-  - 漲停門檻由 `execution.limit_up_pct` 控制（目前 0.09）。  
-- 排除處置股（`disposition_filter_enabled=true`）。  
-- 成交額門檻：`turnover >= 10M`。  
-- 依 `signal_rank_pct` 排名取 top 15% 做空訊號（`signal_side=top`）。  
-- 其他篩選功能（`selected_rank_pct_*`、`delay_risk_filters`）目前未啟用。
-
-### 7) 每日更新是否 rolling？
-- 是。每天都會計算當日因子並更新訊號清單。  
-- 權重使用 rolling 180 交易日資料，但只在每 20 日更新一次。  
-- 因此每日清單會變動，但權重不一定每天重新估計。
-
-### 8) 資金分配（回測與每日清單一致）
-- 兩者共用 `src/phase5/position_sizing.py` 的配置邏輯。  
-- 預設為 equal_budget_greedy + allocation_sort=desc（分數高到低）。  
+- 因子引擎：`src/analysis/factor_engine_polars.py`
+- 日常入口：`src/pipeline/phase5_daily_signal.py`
+- 回測入口：`src/pipeline/phase5_backtest.py`
 
 ## 資料來源
-- 日行情（parquet）：`/Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet`
-- 處置股（parquet）：`/Users/sony/ml_stock/stock/data/raw/disposition`
+- 日行情資料：`/Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet`
+- 處置股票：`/Users/sony/ml_stock/stock/data/raw/disposition`
 
-## 每日訊號產出（正式）
+## 專案精簡後的結構
+- `src/phase5/`：策略核心（引擎、回測、資金配置、設定）
+- `src/analysis/`：因子計算（Polars 引擎）
+- `src/utils/`：資料讀取與 short_return 計算
+- `src/pipeline/`：僅保留日常與回測入口
+- `docs/`：架構與研究摘要文件
+- `config/`：策略設定（僅保留必要檔案）
+- `logs/`：每日訊號與因子快取（其餘歷史研究輸出已清理）
+
+## 策略邏輯（依程式碼）
+### 1) Universe 與過濾
+- 股票代碼：`^[1-9][0-9]{3}$`（四位數、1~9 開頭）
+- 處置股過濾：啟用
+- 成交額門檻：`turnover >= 10M`
+- 排除當日漲停訊號：`exclude_limit_up=true`
+
+### 2) 因子計算與快取
+- 由 `PolarsFactorEngine.generate_all_factors()` 計算全量因子。
+- 快取寫入 `logs/factor_cache/factors_YYYYMMDD.parquet`。
+- 缺失快取時會用 `lookback_trading_days=60` 補齊。
+
+### 3) IC 權重（rolling）
+- 使用 `train_window_days=180` 計算因子 IC。
+- 權重更新頻率：`update_frequency_days=20`（每 20 交易日重算）。
+- 目標：`short_return`（含成本 + 漲停延後）。
+- IC 篩選：`ic_top_n=5`、`ic_min_abs=0`。
+
+### 4) 分數與訊號
+- 每日橫斷面 z-score 後加權求和 → `signal_score`。
+- Profit bias：
+  - `momentum_momentum_5d` +0.15
+  - `ranking_gap_percentile` +0.06
+- 依 `signal_rank_pct` 取前 15%（`signal_side=top`）作為做空清單。
+
+### 5) 回測執行邏輯（T+1）
+- T 日收盤選股 → T+1 開盤放空 → 收盤回補。
+- 若 T+1 漲停（傳統 9.7%）則延後回補至非漲停日。
+- 交易成本：來回 0.2%（`transaction_cost_pct=0.002`）。
+
+## 設定說明
+- `lookback_calendar_days=0`：載入可用的完整資料區間（不限制 900 天）。
+
+## 每日訊號輸出
 輸出路徑：`logs/daily_signals/YYYY/`
-- `YYYYMMDD_report.txt`：人類可讀清單  
-- `YYYYMMDD_execution.json`：執行清單  
-- `YYYYMMDD_signals.csv`：完整訊號  
-- `YYYYMMDD_stats.json`：統計資訊  
-
-範例：`logs/daily_signals/2026/20260102_report.txt`
+- `YYYYMMDD_report.txt`：人類可讀清單
+- `YYYYMMDD_execution.json`：執行清單
+- `YYYYMMDD_signals.csv`：完整訊號
+- `YYYYMMDD_stats.json`：統計資訊
 
 ## 回測輸出
-回測結果固定輸出為：
-- `logs/backtests/2025-2026/phase5_backtest_summary_20250704_20260102.json`
-- `logs/backtests/2025-2026/phase5_backtest_daily_20250704_20260102.csv`
-- `logs/backtests/2025-2026/phase5_backtest_trades_20250704_20260102.csv`
+回測輸出位置（執行時產生）：
+- `logs/backtests/YYYY-YYYY/phase5_backtest_summary_YYYYMMDD_YYYYMMDD.json`
+- `logs/backtests/YYYY-YYYY/phase5_backtest_daily_YYYYMMDD_YYYYMMDD.csv`
+- `logs/backtests/YYYY-YYYY/phase5_backtest_trades_YYYYMMDD_YYYYMMDD.csv`
 
 ## 排程（每日晚間）
-Launchd plist：`com.sony.mlstock.overnight-signals.plist`  
-目前執行命令：  
-`python src/pipeline/phase5_daily_signal.py --config config/phase5_runtime_short_top15_profit_bias.yaml`
-
-若需重新載入：
+Launchd plist：`com.sony.mlstock.overnight-signals.plist`
+目前執行命令：
 ```
-launchctl unload /Users/sony/ml_stock/dilsy_short/overnight/com.sony.mlstock.overnight-signals.plist
-launchctl load /Users/sony/ml_stock/dilsy_short/overnight/com.sony.mlstock.overnight-signals.plist
+python src/pipeline/phase5_daily_signal.py --config config/phase5_runtime_short_top15_profit_bias.yaml
 ```
 
 ## 執行方式
@@ -126,7 +88,13 @@ python src/pipeline/phase5_daily_signal.py --config config/phase5_runtime_short_
 python src/pipeline/phase5_daily_signal.py --date 2026-01-02 --config config/phase5_runtime_short_top15_profit_bias.yaml
 ```
 
-回測（固定區間）：
+回測：
 ```
-python src/pipeline/phase5_backtest.py --start-date 2024-01-03 --end-date 2026-01-02 --config config/phase5_runtime_short_top15_profit_bias.yaml
+python src/pipeline/phase5_backtest.py --start-date 2025-01-07 --end-date 2026-01-02 --config config/phase5_runtime_short_top15_profit_bias.yaml
 ```
+
+## 文件索引
+- 架構與流程：`docs/ARCHITECTURE_TW.md`
+- 研究摘要：`docs/RESEARCH_SUMMARY_TW.md`
+- 供需因子設計：`docs/FACTOR_DESIGN_TW.md`
+- 現況最佳設定與建議：`optimized.md`
