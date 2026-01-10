@@ -1,0 +1,58 @@
+{
+  "date": "2026-01-03",
+  "generated_at": "2026-01-03T08:27:15.296388",
+  "versions": {
+    "Exp_001_5萬": {
+      "recommendation_count": 0,
+      "capital": 500000,
+      "stats": {
+        "total_records": 376950,
+        "base_signals": "301",
+        "final_signals": "82",
+        "avg_signals_per_day": 0.47674418604651164,
+        "high_score_signals": "51993",
+        "avg_combined_score": 50.24312812479522,
+        "median_combined_score": 49.35052991925677
+      }
+    },
+    "Exp_001_8萬": {
+      "recommendation_count": 0,
+      "capital": 800000,
+      "stats": {
+        "total_records": 376950,
+        "base_signals": "301",
+        "final_signals": "82",
+        "avg_signals_per_day": 0.47674418604651164,
+        "high_score_signals": "51993",
+        "avg_combined_score": 50.24312812479522,
+        "median_combined_score": 49.35052991925677
+      }
+    },
+    "Phase5Layer3_5萬": {
+      "recommendation_count": 0,
+      "capital": 500000,
+      "stats": {
+        "total_records": 376950,
+        "base_signals": "301",
+        "final_signals": "223",
+        "avg_signals_per_day": 1.2965116279069768,
+        "high_score_signals": "161016",
+        "avg_combined_score": 50.19493592852461,
+        "median_combined_score": 49.29945472713727
+      }
+    },
+    "Phase5Layer3_8萬": {
+      "recommendation_count": 1,
+      "capital": 800000,
+      "stats": {
+        "total_records": 376950,
+        "base_signals": "301",
+        "final_signals": "223",
+        "avg_signals_per_day": 1.2965116279069768,
+        "high_score_signals": "161016",
+        "avg_combined_score": 50.19493592852461,
+        "median_combined_score": 49.29945472713727
+      }
+    }
+  }
+}

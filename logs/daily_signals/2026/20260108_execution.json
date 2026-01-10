@@ -1,0 +1,100 @@
+{
+  "date": "2026-01-08",
+  "timestamp": "2026-01-08T19:46:08.041908",
+  "portfolio": {
+    "max_value": 500000.0,
+    "total_cost": 496500.0,
+    "available_cash": 3500.0,
+    "num_positions": 8
+  },
+  "positions": [
+    {
+      "rank": 1,
+      "sid": "6465",
+      "name": "",
+      "price": 39.9,
+      "combined_score": 3.8172659746913125,
+      "num_positions": 2,
+      "total_shares": 2000,
+      "position_cost": 79800.0,
+      "turnover": 51.4311
+    },
+    {
+      "rank": 2,
+      "sid": "2032",
+      "name": "",
+      "price": 16.6,
+      "combined_score": 3.6027269052477413,
+      "num_positions": 4,
+      "total_shares": 4000,
+      "position_cost": 66400.0,
+      "turnover": 56.15780000000001
+    },
+    {
+      "rank": 3,
+      "sid": "6116",
+      "name": "",
+      "price": 11.65,
+      "combined_score": 3.4843521441706553,
+      "num_positions": 7,
+      "total_shares": 7000,
+      "position_cost": 81550.0,
+      "turnover": 3289.36585
+    },
+    {
+      "rank": 4,
+      "sid": "1789",
+      "name": "",
+      "price": 22.7,
+      "combined_score": 3.4642982435833742,
+      "num_positions": 3,
+      "total_shares": 3000,
+      "position_cost": 68100.0,
+      "turnover": 49.1909
+    },
+    {
+      "rank": 5,
+      "sid": "3669",
+      "name": "",
+      "price": 39.5,
+      "combined_score": 3.432679991875313,
+      "num_positions": 1,
+      "total_shares": 1000,
+      "position_cost": 39500.0,
+      "turnover": 56.959
+    },
+    {
+      "rank": 6,
+      "sid": "6126",
+      "name": "",
+      "price": 34.6,
+      "combined_score": 3.425612183250171,
+      "num_positions": 1,
+      "total_shares": 1000,
+      "position_cost": 34600.0,
+      "turnover": 683.35
+    },
+    {
+      "rank": 7,
+      "sid": "2025",
+      "name": "",
+      "price": 12.95,
+      "combined_score": 3.394011159814548,
+      "num_positions": 5,
+      "total_shares": 5000,
+      "position_cost": 64750.0,
+      "turnover": 33.60525
+    },
+    {
+      "rank": 8,
+      "sid": "3437",
+      "name": "",
+      "price": 15.45,
+      "combined_score": 3.388058568795633,
+      "num_positions": 4,
+      "total_shares": 4000,
+      "position_cost": 61800.0,
+      "turnover": 72.32145
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "start_date": "2025-10-03",
+  "end_date": "2026-01-02",
+  "config": {
+    "data_dir": "/Users/sony/ml_stock/stock/data",
+    "disposition_dir": "/Users/sony/ml_stock/stock/data/raw/disposition",
+    "lookback_calendar_days": 900,
+    "sid_regex": "^[1-9][0-9]{3}$",
+    "disposition_filter_enabled": true,
+    "factor_names": [
+      "hybrid_turnover_volatility_interaction",
+      "hybrid_turnover_momentum_interaction",
+      "price_position_gap_log",
+      "price_position_gap_abs",
+      "ranking_gap_percentile",
+      "price_position_gap",
+      "turnover_turnover_change_1d",
+      "turnover_turnover_log",
+      "turnover_turnover_rank_cross_section",
+      "ranking_turnover_percentile",
+      "turnover_turnover_abs",
+      "volatility_volatility_parkinson",
+      "volatility_volatility_rank_cross_section",
+      "ranking_volatility_percentile",
+      "volatility_volatility_intraday"
+    ],
+    "train_window_days": 180,
+    "min_ic_samples": 30,
+    "use_absolute_ic": false,
+    "ic_top_n": 5,
+    "ic_min_abs": 0.0,
+    "factor_cache_dir": "logs/factor_cache",
+    "factor_cache_lookback_days": 60,
+    "transaction_cost_pct": 0.002,
+    "limit_up_pct": 0.09,
+    "traditional_limit_up_pct": 0.097,
+    "limit_up_delay_enabled": true,
+    "ic_target": "short_return",
+    "ic_update_frequency_days": 20,
+    "bottom_percentile": 15.0,
+    "signal_side": "top",
+    "min_turnover_millions": 10.0,
+    "exclude_limit_up": true,
+    "selected_rank_pct_min": null,
+    "selected_rank_pct_max": null,
+    "delay_risk_filters": [],
+    "score_adjustments": [
+      {
+        "factor": "momentum_momentum_5d",
+        "weight": 0.15
+      },
+      {
+        "factor": "ranking_gap_percentile",
+        "weight": 0.06
+      }
+    ],
+    "max_portfolio_value": 500000.0,
+    "max_position_value": 500000.0,
+    "shares_per_position": 1000,
+    "capital_mode": "total_capital",
+    "allocation_mode": "equal_budget_greedy",
+    "allocation_sort": "desc",
+    "max_positions": null,
+    "results_dir": "logs/daily_signals",
+    "report_encoding": "utf-8"
+  },
+  "summary": {
+    "total_signals": 8473,
+    "total_trades": 202,
+    "win_rate_pct": 58.91089108910891,
+    "total_pnl_pct": 12.858670000000576,
+    "total_pnl_amount": 64293.35000000287,
+    "total_cost_amount": 27788200.0,
+    "annual_return_pct": 54.00641400000241,
+    "sharpe_ratio": 1.242826239463552,
+    "max_drawdown_pct": -17.773701999999865,
+    "avg_daily_trades": 3.3666666666666667,
+    "avg_daily_signals": 141.21666666666667,
+    "avg_trade_return_pct": 0.3800075529302369,
+    "limit_up_delay_trades": 10,
+    "limit_up_delay_rate_pct": 4.9504950495049505
+  }
+}

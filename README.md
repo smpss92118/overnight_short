@@ -1,82 +1,100 @@
-# Dilsy Short - 每日做空交易流水線
+# Overnight Phase 5（繁體中文）
 
-本專案旨在自動化抓取台灣股市（上市、上櫃）數據，計算多因子評分，並生成每日精選做空信號。
+此專案是「Phase 5 隔日做空訊號系統」，專注於每日訊號產出與可重現的回測流程，並套用真實交易限制（處置過濾、流動性門檻、交易成本、漲停延後回補）。目前已精簡專案，只保留日常必須的程式與文件。
 
-## 1. 程式碼架構
+## 目前採用設定
+- 主要設定檔：`config/phase5_runtime_short_top15_profit_bias.yaml`
+- 預設設定檔：`config/phase5_runtime.yaml`（與主要設定內容一致）
+- 核心引擎：`src/phase5/engine.py`
+- 回測引擎：`src/phase5/backtest.py`
+- 因子引擎：`src/analysis/factor_engine_polars.py`
+- 日常入口：`src/pipeline/phase5_daily_signal.py`
+- 回測入口：`src/pipeline/phase5_backtest.py`
 
-專案採用模組化設計，核心邏輯位於 `src/` 中，運行腳本與資料分別存放。
+## 資料來源
+- 日行情資料：`/Users/sony/ml_stock/stock/data/raw/daily_quotes_parquet`
+- 處置股票：`/Users/sony/ml_stock/stock/data/raw/disposition`
 
-```text
-.
-├── Agent.md              # Agent 運作規範與技術準則
-├── README.md             # 專案說明文件 (本文件)
-├── daily_pipeline.py     # 主程式：每日自動化運行入口
-├── requirements.txt      # 專案依賴套件
-├── archive/              # 輔助腳本與歷史工具 (非日常運行所需)
-├── data/                 # 資料存放區
-│   ├── raw/              # 原始資料 (Parquet 格式)
-│   ├── reports/          # 計算產出的中間分數與報告
-│   └── daily_short_signals/ # 每日生成的交易信號 (JSON)
-├── logs/                 # 執行日誌
-└── src/                  # 核心原始碼
-    ├── crawlers/         # 市場資料爬蟲 (TWSE, TPEX, 法人籌碼, 處置股)
-    ├── data/             # 資料驗證與處理工具
-    ├── factors/          # 技術與籌碼因子計算
-    ├── strategy/         # 回測、選股邏輯與研究腳本
-    └── analysis/         # 效能基準分析
+## 專案精簡後的結構
+- `src/phase5/`：策略核心（引擎、回測、資金配置、設定）
+- `src/analysis/`：因子計算（Polars 引擎）
+- `src/utils/`：資料讀取與 short_return 計算
+- `src/pipeline/`：僅保留日常與回測入口
+- `docs/`：架構與研究摘要文件
+- `config/`：策略設定（僅保留必要檔案）
+- `logs/`：每日訊號與因子快取（其餘歷史研究輸出已清理）
+
+## 策略邏輯（依程式碼）
+### 1) Universe 與過濾
+- 股票代碼：`^[1-9][0-9]{3}$`（四位數、1~9 開頭）
+- 處置股過濾：啟用
+- 成交額門檻：`turnover >= 10M`
+- 排除當日漲停訊號：`exclude_limit_up=true`
+
+### 2) 因子計算與快取
+- 由 `PolarsFactorEngine.generate_all_factors()` 計算全量因子。
+- 快取寫入 `logs/factor_cache/factors_YYYYMMDD.parquet`。
+- 缺失快取時會用 `lookback_trading_days=60` 補齊。
+
+### 3) IC 權重（rolling）
+- 使用 `train_window_days=180` 計算因子 IC。
+- 權重更新頻率：`update_frequency_days=20`（每 20 交易日重算）。
+- 目標：`short_return`（含成本 + 漲停延後）。
+- IC 篩選：`ic_top_n=5`、`ic_min_abs=0`。
+
+### 4) 分數與訊號
+- 每日橫斷面 z-score 後加權求和 → `signal_score`。
+- Profit bias：
+  - `momentum_momentum_5d` +0.15
+  - `ranking_gap_percentile` +0.06
+- 依 `signal_rank_pct` 取前 15%（`signal_side=top`）作為做空清單。
+
+### 5) 回測執行邏輯（T+1）
+- T 日收盤選股 → T+1 開盤放空 → 收盤回補。
+- 若 T+1 漲停（傳統 9.7%）則延後回補至非漲停日。
+- 交易成本：來回 0.2%（`transaction_cost_pct=0.002`）。
+
+## 設定說明
+- `lookback_calendar_days=0`：載入可用的完整資料區間（不限制 900 天）。
+
+## 每日訊號輸出
+輸出路徑：`logs/daily_signals/YYYY/`
+- `YYYYMMDD_report.txt`：人類可讀清單
+- `YYYYMMDD_execution.json`：執行清單
+- `YYYYMMDD_signals.csv`：完整訊號
+- `YYYYMMDD_stats.json`：統計資訊
+
+## 回測輸出
+回測輸出位置（執行時產生）：
+- `logs/backtests/YYYY-YYYY/phase5_backtest_summary_YYYYMMDD_YYYYMMDD.json`
+- `logs/backtests/YYYY-YYYY/phase5_backtest_daily_YYYYMMDD_YYYYMMDD.csv`
+- `logs/backtests/YYYY-YYYY/phase5_backtest_trades_YYYYMMDD_YYYYMMDD.csv`
+
+## 排程（每日晚間）
+Launchd plist：`com.sony.mlstock.overnight-signals.plist`
+目前執行命令：
+```
+python src/pipeline/phase5_daily_signal.py --config config/phase5_runtime_short_top15_profit_bias.yaml
 ```
 
-## 2. 爬蟲抓取資料說明
+## 執行方式
+每日訊號（今日）：
+```
+python src/pipeline/phase5_daily_signal.py --config config/phase5_runtime_short_top15_profit_bias.yaml
+```
 
-主程式 `daily_pipeline.py` 每日會抓取以下資料源：
+每日訊號（指定日期）：
+```
+python src/pipeline/phase5_daily_signal.py --date 2026-01-02 --config config/phase5_runtime_short_top15_profit_bias.yaml
+```
 
-- **上市行情 (TWSE)**：包含成交量、成交值、開高低收等。
-- **上櫃行情 (TPEX)**：包含成交量、成交值、開高低收等。
-- **三大法人買賣超**：包含外資、投信、自營商的買進、賣出及淨額。
-- **處置股票資訊**：標記當前是否處於處置狀態（用於風險控管）。
+回測：
+```
+python src/pipeline/phase5_backtest.py --start-date 2025-01-07 --end-date 2026-01-02 --config config/phase5_runtime_short_top15_profit_bias.yaml
+```
 
-## 3. Parquet 資料欄位定義
-
-### 日行情資料 (`data/raw/daily_quotes_parquet/`)
-
-| 欄位名稱 | 說明 |
-| :--- | :--- |
-| `stock_id` | 股票代碼 |
-| `stock_name` | 股票名稱 |
-| `trade_volume` | 成交股數 |
-| `trade_value` | 成交金額 |
-| `open_price` | 開盤價 |
-| `high_price` | 最高價 |
-| `low_price` | 最低價 |
-| `close_price` | 收盤價 |
-| `change` | 漲跌價差 |
-| `transaction` | 成交筆數 |
-| `avg_price` | 成交均價 |
-| `date` | 交易日期 |
-| `market` | 市場分類 (TWSE/TPEX) |
-| `is_disposition` | 是否為處置股 (Boolean) |
-
-### 三大法人資料 (`data/raw/institutional_parquet/`)
-
-| 欄位名稱 | 說明 |
-| :--- | :--- |
-| `stock_id` | 股票代碼 |
-| `stock_name` | 股票名稱 |
-| `foreign_buy` | 外資買進股數 |
-| `foreign_sell` | 外資賣出股數 |
-| `foreign_net` | 外資買賣超股數 |
-| `trust_buy` | 投信買進股數 |
-| `trust_sell` | 投信賣出股數 |
-| `trust_net` | 投信買賣超股數 |
-| `dealer_net` | 自營商買賣超股數 |
-| `total_net` | 三大法人合計買賣超股數 |
-| `date` | 交易日期 |
-| `market` | 市場分類 |
-
----
-
-## 4. 運行規範 (根據 Agent.md)
-
-- **語系**：輸出與文件皆為 **繁體中文**。
-- **技術**：**Polars** 優先於 Pandas，**Parquet** 優先於 CSV。
-- **品質**：任何數據研究前必須執行數據健康度檢查。
+## 文件索引
+- 架構與流程：`docs/ARCHITECTURE_TW.md`
+- 研究摘要：`docs/RESEARCH_SUMMARY_TW.md`
+- 供需因子設計：`docs/FACTOR_DESIGN_TW.md`
+- 現況最佳設定與建議：`optimized.md`

@@ -85,7 +85,7 @@ class DataLoader:
 
         return df
 
-    def validate_data_quality(self, df: pd.DataFrame) -> dict:
+    def validate_data_quality(self, df: pd.DataFrame, limit_up_pct: float = 0.097) -> dict:
         """
         檢查數據品質
 
@@ -122,8 +122,8 @@ class DataLoader:
         if extreme_moves > 0:
             issues['extreme_moves'] = f"{extreme_moves} records with >20% intraday move"
 
-        # 檢查漲停標記 (漲幅 >= 9.7%)
-        limit_ups = (df_temp['pct_change'] >= 0.097).sum()
+        # 檢查漲停標記 (漲幅門檻)
+        limit_ups = (df_temp['pct_change'] >= limit_up_pct).sum()
         issues['limit_up_count'] = limit_ups
 
         # 檢查跌停標記 (跌幅 <= -10%)
@@ -135,7 +135,13 @@ class DataLoader:
         return issues
 
 
-def prepare_backtest_data(data_dir: str, start_date: str, end_date: str) -> pd.DataFrame:
+def prepare_backtest_data(
+    data_dir: str,
+    start_date: Optional[str],
+    end_date: str,
+    limit_up_pct: float = 0.09,
+    traditional_limit_up_pct: float = 0.097,
+) -> pd.DataFrame:
     """
     準備回測所需的數據
 
@@ -143,6 +149,8 @@ def prepare_backtest_data(data_dir: str, start_date: str, end_date: str) -> pd.D
         data_dir: 資料目錄路徑
         start_date: 開始日期
         end_date: 結束日期
+        limit_up_pct: 日內漲停門檻（用於過濾訊號）
+        traditional_limit_up_pct: 傳統漲停門檻（用於回測延後回補）
 
     Returns:
         準備好的回測數據 DataFrame
@@ -153,17 +161,26 @@ def prepare_backtest_data(data_dir: str, start_date: str, end_date: str) -> pd.D
     df = loader.load_daily_quotes(start_date, end_date)
 
     # 驗證數據品質
-    quality = loader.validate_data_quality(df)
+    quality = loader.validate_data_quality(df, limit_up_pct=limit_up_pct)
 
-    # 計算成交值（百萬元）
-    df['turnover'] = (df['volume'] * df['close']) / 1_000_000
+    # 計算成交值（百萬元）；volume 為「張」（1000股）
+    df['turnover'] = (df['volume'] * 1_000 * df['close']) / 1_000_000
 
-    # 計算漲停標記 (≥ 9.7%)
+    # 計算漲停標記
     df['pct_change'] = (df['close'] - df['open']) / df['open']
-    df['is_limit_up'] = df['pct_change'] >= 0.097
 
-    # 計算前一日收盤價（用於計算隔日開盤缺口）
+    # 日內漲停：用於過濾訊號（當日開盤到收盤的漲幅）
+    df['is_limit_up_intraday'] = df['pct_change'] >= limit_up_pct
+
+    # 計算前一日收盤價（用於計算隔日開盤缺口和傳統漲停）
     df['prev_close'] = df.groupby('sid')['close'].shift(1)
+
+    # 傳統漲停：用於回測延後回補判斷（相對前一日收盤價的漲幅）
+    df['traditional_pct_change'] = (df['close'] - df['prev_close']) / df['prev_close']
+    df['is_limit_up_traditional'] = df['traditional_pct_change'] >= traditional_limit_up_pct
+
+    # 保留舊欄位名稱作為向後相容（指向日內漲停）
+    df['is_limit_up'] = df['is_limit_up_intraday']
 
     # 檢查交易日期連續性（按股票）
     df['date_diff'] = df.groupby('sid')['date'].diff().dt.days

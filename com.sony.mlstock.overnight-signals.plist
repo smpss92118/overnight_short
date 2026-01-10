@@ -9,7 +9,7 @@
     <array>
         <string>/bin/zsh</string>
         <string>-c</string>
-        <string>cd /Users/sony/ml_stock/dilsy_short/overnight && /usr/bin/python3 src/pipeline/daily_signal_generator.py</string>
+        <string>cd /Users/sony/ml_stock/dilsy_short && /Users/sony/.pyenv/shims/python3 src/pipeline/phase5_daily_signal.py --config config/phase5_runtime_short_top15_profit_bias.yaml</string>
     </array>
 
     <!-- 每個交易日晚上 7:30 執行 -->
