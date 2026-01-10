@@ -94,10 +94,15 @@ class Phase5Backtester:
         if factors_df is not None:
             factor_cols = factor_cols or self.engine._resolve_factor_columns(factors_df)
 
+        total_steps = max(1, end_idx - start_idx)
+        next_progress = 0.1
         for idx in range(start_idx, end_idx):
             current_date = trading_dates[idx]
             next_date = trading_dates[idx + 1]
-
+            progress = (idx - start_idx + 1) / total_steps
+            if progress >= next_progress or idx == end_idx - 1:
+                logger.info("Backtest progress: %d%% (%s)", int(progress * 100), current_date.date())
+                next_progress += 0.1
             if factors_df is None:
                 current_factors_df = self.engine._load_factors_with_cache(data, current_date)
                 current_factor_cols = self.engine._resolve_factor_columns(current_factors_df)

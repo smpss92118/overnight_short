@@ -192,10 +192,16 @@ def main() -> int:
         raise SystemExit("No short-window factors available")
 
     trading_dates = sorted(data["date"].unique())
-    if oos_start not in trading_dates:
-        oos_start = next(d for d in trading_dates if d >= oos_start)
-    if oos_end not in trading_dates:
-        oos_end = next(d for d in trading_dates if d >= oos_end)
+    def _align(date: datetime) -> pd.Timestamp:
+        if date in trading_dates:
+            return pd.Timestamp(date)
+        for d in trading_dates:
+            if d >= date:
+                return d
+        return trading_dates[-1]
+
+    oos_start = _align(oos_start)
+    oos_end = _align(oos_end)
 
     oos_start_idx = trading_dates.index(oos_start)
     oos_end_idx = trading_dates.index(oos_end)
@@ -244,9 +250,10 @@ def main() -> int:
             ic_min_abs=0.0,
         )
         segment_backtester = Phase5Backtester(project_root, segment_config)
+        backtest_start_idx = max(0, idx - args.weight_window)
         summary, daily_results, _, trade_returns, trade_pnls = segment_backtester.run_with_data(
             data,
-            trading_dates[idx].to_pydatetime(),
+            trading_dates[backtest_start_idx].to_pydatetime(),
             segment_end.to_pydatetime(),
             save_results=False,
             factors_df=factors_df,
