@@ -1,0 +1,150 @@
+# 實時信號生成管道配置
+
+# 管道執行配置
+pipeline:
+  name: "Daily Signal Generation Pipeline"
+  description: "每日自動信號生成系統"
+  version: "1.0"
+
+# 調度配置
+schedule:
+  # 信號生成時間 (晚上 8:00 PM)
+  signal_generation_time: "20:00"
+  timezone: "Asia/Taipei"
+  days_of_week: [0, 1, 2, 3, 4]  # 星期一到星期五 (0=Monday, 4=Friday)
+
+  # 選項: 使用 cron 語法
+  # cron: "0 20 * * 1-5"  # 每周一到五 晚上 8 點
+
+# 訊號配置 (使用 Exp_001 最優參數)
+signal:
+  factors:
+    - volume_vol_ratio_1d
+    - volume_vol_ratio_5d
+    - volume_vol_change_pct_1d
+    - turnover_turnover_ratio_5d
+    - turnover_turnover_ratio_1d
+
+  weights:
+    volume_vol_ratio_1d: 0.20
+    volume_vol_ratio_5d: 0.20
+    volume_vol_change_pct_1d: 0.20
+    turnover_turnover_ratio_5d: 0.20
+    turnover_turnover_ratio_1d: 0.20
+
+  # 訊號生成參數
+  combined_threshold: 80          # 百分位閾值
+  max_positions_per_day: 20       # 每日最多持倉數
+  turnover_threshold: 20          # 成交額最低要求 (M)
+
+# 流動性檢查配置
+liquidity:
+  min_turnover: 20              # 最小成交額 (M)
+  alert_threshold: 25           # 警告閾值 (M)
+  target_avg_turnover: 30       # 目標平均 (M)
+
+# 結果輸出配置
+output:
+  formats:
+    - csv                       # CSV 信號列表
+    - json                      # JSON 統計數據
+    - txt                       # 人類可讀報告
+
+  # 輸出目錄
+  base_dir: "logs/daily_signals"
+
+  # 文件命名格式
+  naming:
+    signals: "{date}_signals.csv"
+    stats: "{date}_stats.json"
+    execution: "{date}_execution.json"
+    report: "{date}_report.txt"
+
+# 數據配置
+data:
+  # 歷史數據範圍 (用於因子計算)
+  history_start: "2023-01-01"
+  history_length_days: 750       # ~3 年
+
+  # 數據來源
+  raw_data_dir: "data/raw/daily_quotes_parquet"
+
+# 監控與警報配置
+monitoring:
+  # 最小信號數警告
+  min_signals_alert: 5
+
+  # 流動性不合規警告
+  liquidity_alert:
+    threshold: 0.8  # 如果合規率 < 80%
+
+  # 異常檢測
+  anomaly_detection:
+    enabled: true
+    signal_count_threshold: 3  # 與平均值相差 3 倍標準差
+
+# 日誌配置
+logging:
+  level: "INFO"                 # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+  # 日誌文件
+  file: "logs/daily_signals.log"
+  max_size_mb: 100
+  backup_count: 5
+
+# 錯誤處理
+error_handling:
+  # 失敗重試
+  max_retries: 3
+  retry_delay_seconds: 300
+
+  # 失敗通知 (可選)
+  notify_on_failure: true
+  # notification_method: "email"  # email, slack, webhook
+
+# 部署環境
+environment:
+  mode: "production"            # production, staging, development
+
+  # 訊號執行模式
+  execution_mode: "paper"       # paper (模擬), live (真實)
+
+  # 交易時間
+  market_open: "09:30"          # 開盤時間
+  market_close: "15:00"         # 收盤時間
+
+# 備註
+notes: |
+  配置說明:
+
+  1. 調度 (Schedule):
+     - 每個交易日晚上 8:00 自動運行
+     - 計算前一日的交易信號
+     - 為隔日交易做準備
+
+  2. 訊號 (Signal):
+     - 使用 Exp_001 驗證最優的 5 個因子
+     - Top 5 因子均等加權 (各 20%)
+     - 80% 百分位閾值過濾
+
+  3. 流動性 (Liquidity):
+     - 硬性要求: > 20M 成交額
+     - 警告閾值: < 25M (需監控)
+     - 目標平均: > 30M
+
+  4. 輸出 (Output):
+     - CSV: 詳細信號數據
+     - JSON: 統計數據與執行清單
+     - TXT: 人類可讀報告
+
+  5. 監控 (Monitoring):
+     - 異常檢測: 信號數驟減 (< 3 std)
+     - 流動性檢查: 100% 合規率要求
+     - 自動警告: 潛在問題提前預警
+
+部署建議:
+  1. 生產環境: 設置 cron job 每晚 8:00 執行
+  2. 備份計劃: 保存至少 90 天的歷史信號
+  3. 監控告警: Slack/Email 通知異常情況
+  4. 定期審計: 每月檢查信號質量與成交績效

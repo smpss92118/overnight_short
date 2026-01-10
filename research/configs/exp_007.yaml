@@ -1,0 +1,119 @@
+# Experiment 007: Top 5 Factors with Fixed -2% Stop-Loss
+# 目標: 評估固定停損機制是否能改善 Sharpe 和 max drawdown
+
+experiment_id: exp_007
+phase: 3
+description: "Top 5 Factors with Fixed -2% Stop-Loss (Risk Management)"
+
+# 策略假設
+hypothesis: |
+  Exp_001 baseline: Sharpe 3.02, 年化 101%, Max DD -16.51%
+
+  Exp_007 (Fixed -2% stop-loss): 添加停損機制
+  - 目標: 改善最大回撤 (-16.51% → -12% 或更好)
+  - 預期: Sharpe 可能略降 (但 risk-adjusted return 改善)
+  - 年化報酬: 預期 95-100% (換取 drawdown 改善)
+  - 勝率: 預期 52-54% (停損會增加小虧交易，降低勝率)
+
+  關鍵指標:
+  - Calmar ratio 改善 (年化 / max DD)
+  - Sortino ratio 改善 (下檔波動性下降)
+  - Max drawdown 改善 (< -12%)
+
+# Top 5 因子 (與 exp_001 相同)
+top_factors:
+  - volume_vol_ratio_1d                 # IC: 0.1705
+  - volume_vol_ratio_5d                 # IC: 0.1705
+  - volume_vol_change_pct_1d            # IC: 0.1629
+  - turnover_turnover_ratio_5d          # IC: 0.1617
+  - turnover_turnover_ratio_1d          # IC: 0.1617
+
+# 訊號策略 (與 exp_001 相同)
+signal_strategy:
+  type: "percentile_ranking"
+  description: |
+    與 exp_001 完全相同的訊號產生
+    5 個因子均等加權 (各 20%)
+    閾值: 綜合分數 >= 80 百分位
+    位置限制: 每日 20 檔
+
+  factor_weights:
+    volume_vol_ratio_1d: 0.20
+    volume_vol_ratio_5d: 0.20
+    volume_vol_change_pct_1d: 0.20
+    turnover_turnover_ratio_5d: 0.20
+    turnover_turnover_ratio_1d: 0.20
+
+  combined_score_threshold: 80  # 保持 exp_001 的設定
+  max_positions_per_day: 20     # 保持不變
+
+# 成交額基礎條件 (硬性規則 - 不變)
+turnover_threshold: 20  # 2000 萬元
+
+# 停損參數
+stop_loss_params:
+  type: "fixed"
+  stop_loss_pct: 0.02  # 固定 -2% 停損
+  description: |
+    對於做空頭寸，停損觸發條件:
+    - high >= entry_price * 1.02
+    - 用當日 high 平倉
+
+# 回測參數
+backtest_params:
+  train_start: "2023-01-01"
+  train_end: "2024-12-31"
+  test_start: "2025-01-01"
+  test_end: "2025-12-31"
+  transaction_cost_pct: 0.002  # 0.2%
+
+# 成功標準
+success_criteria:
+  # Exp_001 baseline: 101% 年化, 54.77% 勝率, 3.02 Sharpe, -16.51% max DD
+  target_improvement:
+    - "Max drawdown < -12% (改善 4.5pp, 相對改善 27%)"
+    - "Calmar ratio > 6.8 (vs exp_001 的 6.11)"
+    - "Sortino ratio > 5.3 (vs exp_001 的 5.02)"
+    - "年化報酬 > 95% (可接受輕微下降)"
+
+  acceptable_range:
+    - "Max drawdown < -14% (改善 2.5pp, 相對改善 15%)"
+    - "Sharpe >= 2.8 (輕微下降)"
+    - "年化報酬 > 90%"
+
+  failure_criteria:
+    - "Max drawdown 未改善 (> -16.51%)"
+    - "Sharpe < 2.5 (下降過多)"
+    - "年化報酬 < 85%"
+
+# 流動性監控
+liquidity_monitoring:
+  min_turnover: 20
+  target_avg_turnover: 30
+  alert_threshold: 25
+
+# 備註
+notes: |
+  Exp_007 是 Phase 3 (風險管理) 的第一步
+
+  目標: 評估停損機制的 trade-off
+  - 期望: 最大回撤改善，但可能小幅犧牲年化報酬
+  - 衡量: 風險調整後報酬 (Sortino, Calmar) 的改善
+
+  預期結果:
+  1. 停損觸發比例: ~8-12% (15-20 筆交易)
+     - 因為 Exp_001 只有 190 筆交易，-2% 停損相當激進
+
+  2. 平均虧損改善:
+     - Exp_001: avg_loss = -1.79%
+     - Exp_007: avg_loss = -1.5% (停損限制)
+
+  3. Sharpe 變化:
+     - 如果減少大虧交易，波動性下降，Sharpe 可能不降
+     - 或只有輕微下降 (3.02 → 2.95)
+
+  如果成功 (max DD < -12%):
+  → Phase 3 下一步: Exp_008 (動態停損，根據波動率調整)
+
+  如果失敗 (max DD 無改善):
+  → 重新評估停損邏輯或使用更寬鬆的門檻 (-3%)
