@@ -3,7 +3,6 @@ import logging
 from pathlib import Path
 from datetime import datetime, timedelta
 from typing import Set, Dict
-from src.crawlers.disposition import fetch_disposition_stocks
 
 logger = logging.getLogger("RiskFilters")
 
@@ -19,7 +18,7 @@ class RiskFilters:
 
     def load_disposition_stocks(self, date: str) -> Set[str]:
         """
-        載入處置股清單
+        從 parquet 檔案載入處置股清單
 
         Args:
             date: 日期 (YYYY-MM-DD 格式)
@@ -29,10 +28,16 @@ class RiskFilters:
         """
         if date not in self.disposition_cache:
             try:
-                result = fetch_disposition_stocks(date)
-                # fetch_disposition_stocks 回傳的格式為 Set[str]
+                # 從 data_center（透過 symlink）讀取處置股數據
+                disp_path = self.base_dir / "data" / "raw" / "disposition" / f"{date}.parquet"
+                if disp_path.exists():
+                    df = pl.read_parquet(disp_path)
+                    result = set(df["sid"].cast(pl.String).to_list())
+                    logger.debug(f"已載入 {date} 的處置股清單: {len(result)} 檔")
+                else:
+                    result = set()
+                    logger.debug(f"{date} 無處置股數據檔案")
                 self.disposition_cache[date] = result
-                logger.debug(f"已載入 {date} 的處置股清單: {len(result)} 檔")
             except Exception as e:
                 logger.warning(f"無法載入 {date} 的處置股數據: {e}，使用空集合")
                 self.disposition_cache[date] = set()
