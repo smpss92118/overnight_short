@@ -87,3 +87,10 @@ logs/**/factor_zoo.parquet
 
 # 本地測試數據
 *.csv.bak
+
+# ML Training artifacts
+catboost_info/
+logs/ml_training/
+logs/ml_backtest/
+logs/ensemble_training/
+logs/backtests/

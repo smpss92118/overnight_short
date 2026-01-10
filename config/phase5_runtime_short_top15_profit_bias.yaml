@@ -2,7 +2,7 @@ phase5:
   data:
     data_dir: /Users/sony/ml_stock/stock/data
     disposition_dir: /Users/sony/ml_stock/stock/data/raw/disposition
-    lookback_calendar_days: 0
+    lookback_calendar_days: 900
   universe:
     sid_regex: "^[1-9][0-9]{3}$"
   disposition_filter:

@@ -1,0 +1,78 @@
+phase5:
+  data:
+    data_dir: /Users/sony/ml_stock/stock/data
+    disposition_dir: /Users/sony/ml_stock/stock/data/raw/disposition
+    lookback_calendar_days: 900
+  universe:
+    sid_regex: "^[1-9][0-9]{3}$"
+  disposition_filter:
+    enabled: true
+  factors:
+    names:
+      # 核心動能因子
+      - momentum_momentum_5d       # 5日動能（反轉主因子）
+      - momentum_momentum_20d      # 20日動能
+      # 價格位置因子
+      - price_position_gap_log
+      - price_position_gap_abs
+      - ranking_gap_percentile
+      # 成交量因子
+      - turnover_turnover_change_1d
+      - turnover_turnover_log
+      - ranking_turnover_percentile
+      # 波動性因子
+      - volatility_volatility_parkinson
+      - volatility_volatility_intraday
+  ic_weighting:
+    train_window_days: 180
+    min_ic_samples: 30
+    use_absolute_ic: false
+    target: short_return
+    update_frequency_days: 20
+    top_n: 3  # 只用前3個因子
+    min_abs: 0.0
+  factor_cache:
+    cache_dir: logs/factor_cache
+    lookback_trading_days: 60
+  execution:
+    transaction_cost_pct: 0.002
+    limit_up_pct: 0.09
+    traditional_limit_up_pct: 0.097
+    limit_up_delay_enabled: true
+  signals:
+    # 選取動能最強的前 8%
+    bottom_percentile: 8
+    min_turnover_millions: 30  # 更高流動性
+    exclude_limit_up: true
+    # 不使用 selected_rank_pct，讓所有符合條件的都交易
+  scoring:
+    score_adjustments:
+      # 大幅增加動能權重
+      - factor: momentum_momentum_5d
+        weight: 0.50  # 大幅增加：做空強動能股
+      - factor: momentum_momentum_20d
+        weight: 0.25
+      - factor: ranking_gap_percentile
+        weight: 0.10
+  signal_direction:
+    side: top  # 選取分數最高的（動能最強的）
+  delay_risk_filters:
+    # 避免極端波動
+    - factor: volatility_volatility_intraday
+      side: top
+      percentile: 80
+    # 避免成交量暴增的股票（可能有特殊事件）
+    - factor: turnover_turnover_change_1d
+      side: top
+      percentile: 85
+  portfolio:
+    max_portfolio_value: 500000
+    max_position_value: 80000
+    shares_per_position: 1000
+    capital_mode: total_capital
+    allocation_mode: equal_budget_greedy
+    allocation_sort: desc
+    max_positions: 8
+  output:
+    results_dir: logs/daily_signals
+    report_encoding: utf-8
